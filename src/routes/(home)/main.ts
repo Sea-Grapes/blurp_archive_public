@@ -1,6 +1,5 @@
+import CameraControls from 'camera-controls'
 import {
-  BoxGeometry,
-  CameraHelper,
   Clock,
   DirectionalLight,
   HemisphereLight,
@@ -9,12 +8,12 @@ import {
   PerspectiveCamera,
   PlaneGeometry,
   Scene,
-  Vector3,
   WebGLRenderer,
 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/Addons.js'
-import CameraControls from 'camera-controls'
 import { subsetOfTHREE } from './camera'
+
+import { degToRad } from 'three/src/math/MathUtils.js'
 
 export async function scene(canvas: HTMLCanvasElement) {
   CameraControls.install({ THREE: subsetOfTHREE })
@@ -65,13 +64,13 @@ export async function scene(canvas: HTMLCanvasElement) {
   li_dir.castShadow = true
   scene.add(li_dir)
 
-  // let ground = new Mesh(
-  //   new PlaneGeometry(50, 50, 1, 1),
-  //   new MeshStandardMaterial({ color: 0xffea63 })
-  // )
-  // ground.receiveShadow = true
-  // ground.rotation.x = -Math.PI / 2
-  // scene.add(ground)
+  let water = new Mesh(
+    new PlaneGeometry(50, 50, 1, 1),
+    new MeshStandardMaterial({ color: 0x03c6fc })
+  )
+  water.rotation.x = degToRad(-90)
+  water.position.y = -0.5
+  scene.add(water)
 
   gltf.load('scene_2.glb', (glb) => {
     scene.add(glb.scene)
@@ -85,13 +84,6 @@ export async function scene(canvas: HTMLCanvasElement) {
       }
     })
   })
-
-  // scene.add(
-  //   new Mesh(
-  //     new BoxGeometry(2, 2, 2),
-  //     new MeshStandardMaterial({ color: 0xdddddd })
-  //   )
-  // )
 
   const frame = () => {
     const dt = clock.getDelta()
