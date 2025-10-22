@@ -73,38 +73,36 @@ export async function scene(canvas: HTMLCanvasElement) {
       waterPower: { value: 5.0 },
     },
     vertexShader: `
-          varying vec3 vPositionWorld;
-          void main() {
-              vPositionWorld = (modelMatrix * vec4(position, 1.0)).xyz;
-              gl_Position = projectionMatrix * viewMatrix * vec4(vPositionWorld, 1.0);
-          }
+      varying vec3 vWorldPosition;
+
+      void main() {
+          vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+          vWorldPosition = worldPosition.xyz;
+
+          gl_Position = projectionMatrix * viewMatrix * worldPosition;
+      }
       `,
     fragmentShader: `
-        uniform float waterThreshold;
-        uniform float waterAmplitude;
-        uniform float waterPower;
+      varying vec3 vWorldPosition;
 
-        varying vec3 vPositionWorld; // World position from vertex shader
+      void main() {
+          float y = vWorldPosition.y;
 
-        void main() {
-            // Remap the water threshold using amplitude and power
-            float waterMix = vPositionWorld.y;
+          // Example: water threshold logic
+          float waterThreshold = 0.3;
+          float waterAmplitude = 0.3;
+          float waterPower = 5.0;
 
-            // Remap and blend colors based on the position.y and water properties
-            float adjustedThreshold = waterThreshold - waterAmplitude;
-            float remapped = clamp((waterMix - adjustedThreshold), 0.0, 1.0);
-            
-            // Applying the step function (a threshold effect)
-            float stepValue = step(waterThreshold, vPositionWorld.y);
-            
-            // Final water mix effect
-            waterMix = pow(remapped * stepValue, waterPower);
+          float t = clamp((waterThreshold - y) / waterAmplitude, 0.0, 1.0);
+          float waterMix = pow(t * step(y, waterThreshold), waterPower);
 
-            vec3 baseColor = vec3(1.0, 1.0, 1.0);  // White color
-            vec3 finalColor = mix(baseColor, vec3(1.0), waterMix);
-            
-            gl_FragColor = vec4(finalColor, 1.0);
-        }
+          vec3 baseColor = vec3(0.6, 0.4, 0.2); // terrain brown
+          vec3 waterColor = vec3(0.0, 0.8, 1.0); // water blue
+
+          vec3 finalColor = mix(baseColor, waterColor, waterMix);
+
+          gl_FragColor = vec4(finalColor, 1.0);
+      }
       `,
   })
 
