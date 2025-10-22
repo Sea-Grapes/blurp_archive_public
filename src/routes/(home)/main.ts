@@ -1,6 +1,7 @@
 import CameraControls from 'camera-controls'
 import {
   Clock,
+  Color,
   DirectionalLight,
   HemisphereLight,
   Mesh,
@@ -8,6 +9,7 @@ import {
   PerspectiveCamera,
   PlaneGeometry,
   Scene,
+  ShaderMaterial,
   WebGLRenderer,
 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/Addons.js'
@@ -64,9 +66,52 @@ export async function scene(canvas: HTMLCanvasElement) {
   li_dir.castShadow = true
   scene.add(li_dir)
 
+  const material = new ShaderMaterial({
+    uniforms: {
+      waterThreshold: { value: -0.5 },
+      waterAmplitude: { value: 0.3 },
+      waterPower: { value: 5.0 },
+    },
+    vertexShader: `
+          varying vec3 vPositionWorld;
+          void main() {
+              vPositionWorld = (modelMatrix * vec4(position, 1.0)).xyz;
+              gl_Position = projectionMatrix * viewMatrix * vec4(vPositionWorld, 1.0);
+          }
+      `,
+    fragmentShader: `
+        uniform float waterThreshold;
+        uniform float waterAmplitude;
+        uniform float waterPower;
+
+        varying vec3 vPositionWorld; // World position from vertex shader
+
+        void main() {
+            // Remap the water threshold using amplitude and power
+            float waterMix = vPositionWorld.y;
+
+            // Remap and blend colors based on the position.y and water properties
+            float adjustedThreshold = waterThreshold - waterAmplitude;
+            float remapped = clamp((waterMix - adjustedThreshold), 0.0, 1.0);
+            
+            // Applying the step function (a threshold effect)
+            float stepValue = step(waterThreshold, vPositionWorld.y);
+            
+            // Final water mix effect
+            waterMix = pow(remapped * stepValue, waterPower);
+
+            vec3 baseColor = vec3(1.0, 1.0, 1.0);  // White color
+            vec3 finalColor = mix(baseColor, vec3(1.0), waterMix);
+            
+            gl_FragColor = vec4(finalColor, 1.0);
+        }
+      `,
+  })
+
   let water = new Mesh(
     new PlaneGeometry(50, 50, 1, 1),
-    new MeshStandardMaterial({ color: 0x03c6fc })
+    material
+    // new MeshStandardMaterial({ color: 0x03c6fc })
   )
   water.rotation.x = degToRad(-90)
   water.position.y = -0.5
