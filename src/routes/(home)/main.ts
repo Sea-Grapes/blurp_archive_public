@@ -65,13 +65,17 @@ export async function scene(canvas: HTMLCanvasElement) {
   li_dir.castShadow = true
   scene.add(li_dir)
 
-  let ground = new Mesh(
-    new PlaneGeometry(50, 50, 1, 1),
-    new MeshStandardMaterial({ color: 0xffea63 })
-  )
-  ground.receiveShadow = true
-  ground.rotation.x = -Math.PI / 2
-  scene.add(ground)
+  // let ground = new Mesh(
+  //   new PlaneGeometry(50, 50, 1, 1),
+  //   new MeshStandardMaterial({ color: 0xffea63 })
+  // )
+  // ground.receiveShadow = true
+  // ground.rotation.x = -Math.PI / 2
+  // scene.add(ground)
+
+  gltf.load('scene_2.glb', (glb) => {
+    scene.add(glb.scene)
+  })
 
   gltf.load('scene_1.glb', (glb) => {
     scene.add(glb.scene)
