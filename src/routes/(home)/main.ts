@@ -1,5 +1,6 @@
 import CameraControls from 'camera-controls'
 import {
+  CapsuleGeometry,
   Clock,
   Color,
   DirectionalLight,
@@ -16,6 +17,7 @@ import { GLTFLoader } from 'three/examples/jsm/Addons.js'
 import { subsetOfTHREE } from './camera'
 
 import { degToRad } from 'three/src/math/MathUtils.js'
+import { World } from '@dimforge/rapier3d'
 
 export async function scene(canvas: HTMLCanvasElement) {
   CameraControls.install({ THREE: subsetOfTHREE })
@@ -43,7 +45,7 @@ export async function scene(canvas: HTMLCanvasElement) {
 
   // Todo: implement LoadManager and render in-scene
   // import('@dimforge/rapier3d').then(RAPIER => {})
-  let rapier = await import('@dimforge/rapier3d')
+  let world = new World({ x: 0.0, y: -9.81, z: 0.0 })
 
   new ResizeObserver(() => {
     let width = canvas.clientWidth,
@@ -66,57 +68,28 @@ export async function scene(canvas: HTMLCanvasElement) {
   li_dir.castShadow = true
   scene.add(li_dir)
 
-  const material = new ShaderMaterial({
-    uniforms: {
-      waterThreshold: { value: -0.5 },
-      waterAmplitude: { value: 0.3 },
-      waterPower: { value: 5.0 },
-    },
-    vertexShader: `
-      varying vec3 vWorldPosition;
-
-      void main() {
-          vec4 worldPosition = modelMatrix * vec4(position, 1.0);
-          vWorldPosition = worldPosition.xyz;
-
-          gl_Position = projectionMatrix * viewMatrix * worldPosition;
-      }
-      `,
-    fragmentShader: `
-      varying vec3 vWorldPosition;
-
-      void main() {
-          float y = vWorldPosition.y;
-
-          // Example: water threshold logic
-          float waterThreshold = 0.3;
-          float waterAmplitude = 0.3;
-          float waterPower = 5.0;
-
-          float t = clamp((waterThreshold - y) / waterAmplitude, 0.0, 1.0);
-          float waterMix = pow(t * step(y, waterThreshold), waterPower);
-
-          vec3 baseColor = vec3(0.6, 0.4, 0.2); // terrain brown
-          vec3 waterColor = vec3(0.0, 0.8, 1.0); // water blue
-
-          vec3 finalColor = mix(baseColor, waterColor, waterMix);
-
-          gl_FragColor = vec4(finalColor, 1.0);
-      }
-      `,
-  })
-
   let water = new Mesh(
     new PlaneGeometry(50, 50, 1, 1),
-    material
-    // new MeshStandardMaterial({ color: 0x03c6fc })
+    new MeshStandardMaterial({ color: 0x03c6fc })
   )
   water.rotation.x = degToRad(-90)
   water.position.y = -0.5
   scene.add(water)
 
+  let player = new Mesh(
+    new CapsuleGeometry(0.25, 0.4),
+    new MeshStandardMaterial({ color: 0xabcdef })
+  )
+  player.position.y = 2
+  scene.add(player)
+
   gltf.load('scene_2.glb', (glb) => {
     scene.add(glb.scene)
+    glb.scene.traverse((node) => {
+      if (node.name === 'terrain') {
+        node.receiveShadow = true
+      }
+    })
   })
 
   gltf.load('scene_1.glb', (glb) => {
