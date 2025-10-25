@@ -2,7 +2,6 @@ import CameraControls from 'camera-controls'
 import {
   CapsuleGeometry,
   Clock,
-  Color,
   DirectionalLight,
   HemisphereLight,
   Mesh,
@@ -10,14 +9,16 @@ import {
   PerspectiveCamera,
   PlaneGeometry,
   Scene,
-  ShaderMaterial,
+  Vector3,
   WebGLRenderer,
 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/Addons.js'
 import { subsetOfTHREE } from './camera'
 
+import { ColliderDesc, RigidBodyDesc, World } from '@dimforge/rapier3d'
 import { degToRad } from 'three/src/math/MathUtils.js'
-import { World } from '@dimforge/rapier3d'
+
+const v3 = (x: number = 0, y: number = x, z: number = x) => new Vector3(x, y, z)
 
 export async function scene(canvas: HTMLCanvasElement) {
   CameraControls.install({ THREE: subsetOfTHREE })
@@ -27,7 +28,6 @@ export async function scene(canvas: HTMLCanvasElement) {
   three.setPixelRatio(devicePixelRatio)
   three.setClearColor(0xffffff)
   three.shadowMap.enabled = true
-  canvas.removeAttribute('data-engine')
   if ('__THREE__' in window) {
     delete window.__THREE__
   }
@@ -35,16 +35,22 @@ export async function scene(canvas: HTMLCanvasElement) {
   const clock = new Clock()
   const camera = new PerspectiveCamera(40, innerWidth / innerHeight, 1, 200)
   // camera.position.copy(new Vector3(5, 4, 5).normalize().multiplyScalar(5))
-  camera.position.set(5, 4, 5)
+  let cam_start_pos = v3(5, 4, 5)
+  camera.position.copy(cam_start_pos)
+
   const controls = new CameraControls(camera, canvas)
   controls.mouseButtons.left = CameraControls.ACTION.SCREEN_PAN
   controls.mouseButtons.right = CameraControls.ACTION.ROTATE
-  controls.minDistance = 5
-  // controls.maxDistance = 12
+  controls.minDistance = cam_start_pos.length()
+  controls.maxDistance = controls.minDistance + 7
+
+  for (const attr of canvas.attributes) {
+    if (attr.name.startsWith('data-')) {
+      canvas.removeAttribute(attr.name)
+    }
+  }
   // Todo: mobile touches
 
-  // Todo: implement LoadManager and render in-scene
-  // import('@dimforge/rapier3d').then(RAPIER => {})
   let world = new World({ x: 0.0, y: -9.81, z: 0.0 })
 
   new ResizeObserver(() => {
@@ -56,6 +62,16 @@ export async function scene(canvas: HTMLCanvasElement) {
     camera.updateProjectionMatrix()
     frame()
   }).observe(canvas)
+
+  interface BodyOpt {
+    rb?: RigidBodyDesc
+    collider?: ColliderDesc
+    mesh?: Mesh
+  }
+
+  class Body {
+    constructor({ rb, collider, mesh }: BodyOpt = {}) {}
+  }
 
   const gltf = new GLTFLoader()
 
