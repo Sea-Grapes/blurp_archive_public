@@ -1,5 +1,6 @@
 import CameraControls from 'camera-controls'
 import {
+  BoxGeometry,
   CapsuleGeometry,
   Clock,
   DirectionalLight,
@@ -25,9 +26,9 @@ import {
 } from '@dimforge/rapier3d'
 import { degToRad } from 'three/src/math/MathUtils.js'
 
-const v3 = (x: number = 0, y: number = x, z: number = x) => new Vector3(x, y, z)
+const v3 = (x = 0, y = x, z = x) => new Vector3(x, y, z)
 
-export async function scene(canvas: HTMLCanvasElement) {
+export async function scene(canvas) {
   CameraControls.install({ THREE: subsetOfTHREE })
 
   const scene = new Scene()
@@ -67,22 +68,14 @@ export async function scene(canvas: HTMLCanvasElement) {
   }).observe(canvas)
 
   const world = new World({ x: 0.0, y: -9.81, z: 0.0 })
-  const bodies = new Set<Body>()
+  const bodies = new Set()
 
-  interface BodyOpt {
-    rb?: RigidBodyDesc
-    collider?: ColliderDesc
-    mesh?: Mesh
-  }
 
   class Body {
-    rb?: RigidBody
-    collider?: Collider
-    mesh?: Mesh
 
     constructor(
-      { rb, collider, mesh }: BodyOpt = {},
-      callback?: (body: Body) => void
+      { rb, collider, mesh } = {},
+      callback
     ) {
       if (rb) this.rb = world.createRigidBody(rb)
       if (collider) this.collider = world.createCollider(collider, this.rb)
@@ -125,14 +118,58 @@ export async function scene(canvas: HTMLCanvasElement) {
         collider: ColliderDesc.capsule(0.2, 0.25),
       })
 
-      this.rb?.setTranslation(v3(0, 1, 0), false)
+      this.rb.setTranslation(v3(0, 1, 0), false)
     }
   })()
+
+  const input = {
+    w: false,
+    a: false,
+    s: false,
+    d: false,
+    space: false,
+  }
+
+  addEventListener('keydown', (e) => {
+    const { key } = e
+
+    if(key in input) {
+      input[key] = true
+    }
+    if(key === ' ') {
+      input['space'] = true
+    }
+  })
+
+  addEventListener('keyup', (e) => {
+    const { key } = e
+
+    if(key in input) {
+      input[key] = false
+    }
+    if(key === ' ') {
+      input['space'] = false
+    }
+  })
 
   const ground_tmp = new Body({
     collider: new ColliderDesc(new HalfSpace(new Vector3(0, 1, 0))),
   })
-  // ground_tmp.collider?.setTranslation(v3(0, 0, 0))
+
+  class BoxTest extends Body {
+    constructor(pos = v3(0, 5, 0)) {
+      super({
+        mesh: new Mesh( new BoxGeometry(1, 1, 1), new MeshStandardMaterial({ color: 0xff0000 }) ),
+        rb: RigidBodyDesc.dynamic(),
+        collider: ColliderDesc.cuboid(0.5, 0.5, 0.5),
+      })
+
+      this.rb.setTranslation(pos, false)
+    }
+  }
+
+  new BoxTest(v3(2, 2, -5))
+  // ground_tmp.collider.setTranslation(v3(0, 0, 0))
 
   gltf.load('scene_2.glb', (glb) => {
     scene.add(glb.scene)
@@ -152,10 +189,17 @@ export async function scene(canvas: HTMLCanvasElement) {
     })
   })
 
+  const physics_loop = () => {
+    world.step()
+
+    setTimeout(physics_loop, 1000 / 60)
+  }
+  physics_loop()
+
   const frame = () => {
     const dt = clock.getDelta()
     controls.update(dt)
-    world.step()
+
     bodies.forEach((body) => {
       if (body.mesh && body.rb) {
         body.mesh.position.copy(body.rb.translation())
