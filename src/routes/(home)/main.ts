@@ -121,9 +121,11 @@ export async function scene(canvas: HTMLCanvasElement) {
           new CapsuleGeometry(0.25, 0.4),
           new MeshStandardMaterial({ color: 0xabcdef })
         ),
-        rb: RigidBodyDesc.dynamic().setTranslation(0, 2, 0).setCcdEnabled(true),
+        rb: RigidBodyDesc.kinematicPositionBased(),
         collider: ColliderDesc.capsule(0.2, 0.25),
       })
+
+      this.rb?.setTranslation(v3(0, 1, 0), false)
     }
   })()
 
