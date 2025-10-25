@@ -18,6 +18,7 @@ import { subsetOfTHREE } from './camera'
 import {
   Collider,
   ColliderDesc,
+  HalfSpace,
   RigidBody,
   RigidBodyDesc,
   World,
@@ -45,7 +46,7 @@ export async function scene(canvas: HTMLCanvasElement) {
 
   const controls = new CameraControls(camera, canvas)
   controls.mouseButtons.left = CameraControls.ACTION.SCREEN_PAN
-  controls.mouseButtons.right = CameraControls.ACTION.ROTATE
+  controls.mouseButtons.right = CameraControls.ACTION.SCREEN_PAN
   controls.minDistance = cam_start_pos.length()
   controls.maxDistance = controls.minDistance + 7
 
@@ -113,12 +114,23 @@ export async function scene(canvas: HTMLCanvasElement) {
   water.position.y = -0.5
   scene.add(water)
 
-  let player = new Mesh(
-    new CapsuleGeometry(0.25, 0.4),
-    new MeshStandardMaterial({ color: 0xabcdef })
-  )
-  player.position.y = 2
-  scene.add(player)
+  const player = new (class extends Body {
+    constructor() {
+      super({
+        mesh: new Mesh(
+          new CapsuleGeometry(0.25, 0.4),
+          new MeshStandardMaterial({ color: 0xabcdef })
+        ),
+        rb: RigidBodyDesc.dynamic().setTranslation(0, 2, 0).setCcdEnabled(true),
+        collider: ColliderDesc.capsule(0.2, 0.25),
+      })
+    }
+  })()
+
+  const ground_tmp = new Body({
+    collider: new ColliderDesc(new HalfSpace(new Vector3(0, 1, 0))),
+  })
+  // ground_tmp.collider?.setTranslation(v3(0, 0, 0))
 
   gltf.load('scene_2.glb', (glb) => {
     scene.add(glb.scene)
@@ -141,13 +153,13 @@ export async function scene(canvas: HTMLCanvasElement) {
   const frame = () => {
     const dt = clock.getDelta()
     controls.update(dt)
-    // physics.step()
-    // bodies.forEach((body) => {
-    //   if (body.mesh && body.rb) {
-    //     body.mesh.position.copy(body.rb.translation())
-    //     body.mesh.quaternion.copy(body.rb.rotation())
-    //   }
-    // })
+    world.step()
+    bodies.forEach((body) => {
+      if (body.mesh && body.rb) {
+        body.mesh.position.copy(body.rb.translation())
+        body.mesh.quaternion.copy(body.rb.rotation())
+      }
+    })
     three.render(scene, camera)
   }
 
