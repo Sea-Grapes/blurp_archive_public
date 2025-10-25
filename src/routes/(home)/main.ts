@@ -15,7 +15,13 @@ import {
 import { GLTFLoader } from 'three/examples/jsm/Addons.js'
 import { subsetOfTHREE } from './camera'
 
-import { ColliderDesc, RigidBodyDesc, World } from '@dimforge/rapier3d'
+import {
+  Collider,
+  ColliderDesc,
+  RigidBody,
+  RigidBodyDesc,
+  World,
+} from '@dimforge/rapier3d'
 import { degToRad } from 'three/src/math/MathUtils.js'
 
 const v3 = (x: number = 0, y: number = x, z: number = x) => new Vector3(x, y, z)
@@ -34,7 +40,6 @@ export async function scene(canvas: HTMLCanvasElement) {
 
   const clock = new Clock()
   const camera = new PerspectiveCamera(40, innerWidth / innerHeight, 1, 200)
-  // camera.position.copy(new Vector3(5, 4, 5).normalize().multiplyScalar(5))
   let cam_start_pos = v3(5, 4, 5)
   camera.position.copy(cam_start_pos)
 
@@ -50,9 +55,6 @@ export async function scene(canvas: HTMLCanvasElement) {
     }
   }
   // Todo: mobile touches
-
-  let world = new World({ x: 0.0, y: -9.81, z: 0.0 })
-
   new ResizeObserver(() => {
     let width = canvas.clientWidth,
       height = canvas.clientHeight
@@ -63,6 +65,9 @@ export async function scene(canvas: HTMLCanvasElement) {
     frame()
   }).observe(canvas)
 
+  const world = new World({ x: 0.0, y: -9.81, z: 0.0 })
+  const bodies = new Set<Body>()
+
   interface BodyOpt {
     rb?: RigidBodyDesc
     collider?: ColliderDesc
@@ -70,7 +75,23 @@ export async function scene(canvas: HTMLCanvasElement) {
   }
 
   class Body {
-    constructor({ rb, collider, mesh }: BodyOpt = {}) {}
+    rb?: RigidBody
+    collider?: Collider
+    mesh?: Mesh
+
+    constructor(
+      { rb, collider, mesh }: BodyOpt = {},
+      callback?: (body: Body) => void
+    ) {
+      if (rb) this.rb = world.createRigidBody(rb)
+      if (collider) this.collider = world.createCollider(collider, this.rb)
+      if (mesh) {
+        this.mesh = mesh
+        scene.add(this.mesh)
+      }
+      bodies.add(this)
+      if (callback) callback(this)
+    }
   }
 
   const gltf = new GLTFLoader()
