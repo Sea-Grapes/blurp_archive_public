@@ -115,16 +115,31 @@ export async function scene(canvas) {
           new CapsuleGeometry(0.25, 0.4),
           new MeshStandardMaterial({ color: 0xabcdef })
         ),
-        rb: RigidBodyDesc.kinematicPositionBased(),
+        rb: RigidBodyDesc.dynamic(),
         collider: ColliderDesc.capsule(0.2, 0.25),
       })
 
       this.rb.setTranslation(v3(0, 1, 0), false)
-
-      this.velocity = v3()
+      this.rb.lockRotations(true)
     }
 
-    update() {}
+    update() {
+      let vel = this.rb.linvel()
+      let move = input.vector.multiplyScalar(5)
+      move.rotateAround(new Vector2(0, 0), degToRad(-45))
+
+      vel.x = move.x
+      vel.z = move.y
+      this.rb.setLinvel(vel, true)
+    }
+
+    draw() {
+      let pos = this.rb.translation()
+      if (input.vector.length() > 0) {
+        controls.moveTo(pos.x, pos.y, pos.z, true)
+      }
+      // controls.moveTo(v3().copy(this.rb.translation()))
+    }
   })()
 
   window.player = player
@@ -136,8 +151,8 @@ export async function scene(canvas) {
     d: false,
     space: false,
     get vector() {
-      let h = (w && -1) + (a && 1)
-      let v = (s && -1) + (d && 1)
+      let h = 0 + (this.a && -1) + (this.d && 1)
+      let v = 0 + (this.w && -1) + (this.s && 1)
 
       return v2(h, v).normalize()
     },
@@ -205,17 +220,6 @@ export async function scene(canvas) {
     })
   })
 
-  const physics_loop = () => {
-    world.step()
-
-    bodies.forEach((body) => {
-      if (body.update) body.update()
-    })
-
-    setTimeout(physics_loop, 1000 / 60)
-  }
-  physics_loop()
-
   const frame = () => {
     const dt = clock.getDelta()
     controls.update(dt)
@@ -228,9 +232,21 @@ export async function scene(canvas) {
           0.4
         )
       }
+      if (body.draw) body.draw()
     })
     three.render(scene, camera)
   }
 
   three.setAnimationLoop(frame)
+
+  const physics_loop = () => {
+    world.step()
+
+    bodies.forEach((body) => {
+      if (body.update) body.update()
+    })
+
+    setTimeout(physics_loop, 1000 / 60)
+  }
+  physics_loop()
 }
