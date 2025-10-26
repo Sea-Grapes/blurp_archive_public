@@ -230,46 +230,10 @@ export async function scene(canvas) {
       }
     })
   })
-  console.log(world.timestep)
-
-  bodies.forEach((body) => {
-    if (body.mesh && body.rb) {
-      body.snapshot = {
-        pos_old: new Vector3(),
-        rot_old: new Quaternion(),
-        pos: new Vector3(),
-        rot: new Quaternion(),
-      }
-    }
-  })
-
-  const physics_loop = () => {
-    bodies.forEach((body) => {
-      if (body.snapshot) {
-        body.snapshot.pos_old.copy(body.snapshot.pos)
-        body.snapshot.rot_old.copy(body.snapshot.rot)
-      }
-    })
-
-    world.step()
-
-    bodies.forEach((body) => {
-      if (body.update) body.update()
-      if (body.snapshot) {
-        body.snapshot.pos.copy(body.rb.translation())
-        body.snapshot.rot.copy(body.rb.rotation())
-      }
-    })
-
-    setTimeout(physics_loop, 1000 / 60)
-  }
-  physics_loop()
 
   const frame = () => {
     const dt = clock.getDelta()
     controls.update(dt)
-
-    const alpha = dt / world.timestep
 
     bodies.forEach((body) => {
       if (body.mesh && body.rb) {
@@ -278,22 +242,25 @@ export async function scene(canvas) {
         //   new Quaternion().copy(body.rb.rotation()),
         //   0.4
         // )
-        // body.mesh.position.copy(body.rb.translation())
-        // body.mesh.quaternion.copy(body.rb.rotation())
-        body.mesh.position.lerpVectors(
-          body.snapshot.pos_old,
-          body.snapshot.pos,
-          alpha
-        )
-        body.mesh.quaternion.slerpQuaternions(
-          body.snapshot.rot_old,
-          body.snapshot.rot,
-          alpha
-        )
+
+        body.mesh.position.copy(body.rb.translation())
+        body.mesh.quaternion.copy(body.rb.rotation())
       }
       if (body.draw) body.draw()
     })
     three.render(scene, camera)
   }
+
   three.setAnimationLoop(frame)
+
+  const physics_loop = () => {
+    world.step()
+
+    bodies.forEach((body) => {
+      if (body.update) body.update()
+    })
+
+    setTimeout(physics_loop, 1000 / 60)
+  }
+  physics_loop()
 }
