@@ -9,6 +9,7 @@ import {
   MeshStandardMaterial,
   PerspectiveCamera,
   PlaneGeometry,
+  Quaternion,
   Scene,
   Vector3,
   WebGLRenderer,
@@ -27,6 +28,7 @@ import {
 import { degToRad } from 'three/src/math/MathUtils.js'
 
 const v3 = (x = 0, y = x, z = x) => new Vector3(x, y, z)
+
 
 export async function scene(canvas) {
   CameraControls.install({ THREE: subsetOfTHREE })
@@ -122,6 +124,8 @@ export async function scene(canvas) {
     }
   })()
 
+  window.player = player
+
   const input = {
     w: false,
     a: false,
@@ -202,8 +206,8 @@ export async function scene(canvas) {
 
     bodies.forEach((body) => {
       if (body.mesh && body.rb) {
-        body.mesh.position.copy(body.rb.translation())
-        body.mesh.quaternion.copy(body.rb.rotation())
+        body.mesh.position.lerp(body.rb.translation(), 0.4)
+        body.mesh.quaternion.slerp(new Quaternion().copy(body.rb.rotation()), 0.4)
       }
     })
     three.render(scene, camera)
