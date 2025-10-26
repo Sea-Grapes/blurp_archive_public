@@ -235,14 +235,15 @@ export async function scene(canvas) {
     const dt = clock.getDelta()
     controls.update(dt)
 
+    world.timestep = dt
+    world.step()
+
+    bodies.forEach((body) => {
+      if (body.update) body.update()
+    })
+
     bodies.forEach((body) => {
       if (body.mesh && body.rb) {
-        // body.mesh.position.lerp(body.rb.translation(), 0.4)
-        // body.mesh.quaternion.slerp(
-        //   new Quaternion().copy(body.rb.rotation()),
-        //   0.4
-        // )
-
         body.mesh.position.copy(body.rb.translation())
         body.mesh.quaternion.copy(body.rb.rotation())
       }
@@ -253,14 +254,14 @@ export async function scene(canvas) {
 
   three.setAnimationLoop(frame)
 
-  const physics_loop = () => {
-    world.step()
+  // const physics_loop = () => {
+  //   world.step()
 
-    bodies.forEach((body) => {
-      if (body.update) body.update()
-    })
+  //   bodies.forEach((body) => {
+  //     if (body.update) body.update()
+  //   })
 
-    setTimeout(physics_loop, 1000 / 60)
-  }
-  physics_loop()
+  //   setTimeout(physics_loop, 1000 / 60)
+  // }
+  // physics_loop()
 }
