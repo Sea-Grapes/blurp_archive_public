@@ -11,6 +11,7 @@ import {
   PlaneGeometry,
   Quaternion,
   Scene,
+  Vector2,
   Vector3,
   WebGLRenderer,
 } from 'three'
@@ -27,10 +28,13 @@ import {
 } from '@dimforge/rapier3d'
 import { degToRad } from 'three/src/math/MathUtils.js'
 
-const v3 = (x = 0, y = x, z = x) => new Vector3(x, y, z)
-
-
 export async function scene(canvas) {
+  const v3 = (x = 0, y = x, z = x) => new Vector3(x, y, z)
+  const v2 = (x = 0, y = x) => new Vector2(x, y)
+
+  window.v3 = v3
+  window.v2 = v2
+
   CameraControls.install({ THREE: subsetOfTHREE })
 
   const scene = new Scene()
@@ -72,13 +76,8 @@ export async function scene(canvas) {
   const world = new World({ x: 0.0, y: -9.81, z: 0.0 })
   const bodies = new Set()
 
-
   class Body {
-
-    constructor(
-      { rb, collider, mesh } = {},
-      callback
-    ) {
+    constructor({ rb, collider, mesh } = {}, callback) {
       if (rb) this.rb = world.createRigidBody(rb)
       if (collider) this.collider = world.createCollider(collider, this.rb)
       if (mesh) {
@@ -121,7 +120,11 @@ export async function scene(canvas) {
       })
 
       this.rb.setTranslation(v3(0, 1, 0), false)
+
+      this.velocity = v3()
     }
+
+    update() {}
   })()
 
   window.player = player
@@ -132,15 +135,21 @@ export async function scene(canvas) {
     s: false,
     d: false,
     space: false,
+    get vector() {
+      let h = (w && -1) + (a && 1)
+      let v = (s && -1) + (d && 1)
+
+      return v2(h, v).normalize()
+    },
   }
 
   addEventListener('keydown', (e) => {
     const { key } = e
 
-    if(key in input) {
+    if (key in input) {
       input[key] = true
     }
-    if(key === ' ') {
+    if (key === ' ') {
       input['space'] = true
     }
   })
@@ -148,10 +157,10 @@ export async function scene(canvas) {
   addEventListener('keyup', (e) => {
     const { key } = e
 
-    if(key in input) {
+    if (key in input) {
       input[key] = false
     }
-    if(key === ' ') {
+    if (key === ' ') {
       input['space'] = false
     }
   })
@@ -163,7 +172,10 @@ export async function scene(canvas) {
   class BoxTest extends Body {
     constructor(pos = v3(0, 5, 0)) {
       super({
-        mesh: new Mesh( new BoxGeometry(1, 1, 1), new MeshStandardMaterial({ color: 0xff0000 }) ),
+        mesh: new Mesh(
+          new BoxGeometry(1, 1, 1),
+          new MeshStandardMaterial({ color: 0xff0000 })
+        ),
         rb: RigidBodyDesc.dynamic(),
         collider: ColliderDesc.cuboid(0.5, 0.5, 0.5),
       })
@@ -196,6 +208,10 @@ export async function scene(canvas) {
   const physics_loop = () => {
     world.step()
 
+    bodies.forEach((body) => {
+      if (body.update) body.update()
+    })
+
     setTimeout(physics_loop, 1000 / 60)
   }
   physics_loop()
@@ -207,7 +223,10 @@ export async function scene(canvas) {
     bodies.forEach((body) => {
       if (body.mesh && body.rb) {
         body.mesh.position.lerp(body.rb.translation(), 0.4)
-        body.mesh.quaternion.slerp(new Quaternion().copy(body.rb.rotation()), 0.4)
+        body.mesh.quaternion.slerp(
+          new Quaternion().copy(body.rb.rotation()),
+          0.4
+        )
       }
     })
     three.render(scene, camera)
