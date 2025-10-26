@@ -230,66 +230,70 @@ export async function scene(canvas) {
       }
     })
   })
+  console.log(world.timestep)
 
-  const PHYSICS_DT = 1 / 60
-  let accumulator = 0
-  let lastTime = performance.now()
-
-  const frame = () => {
-    const now = performance.now()
-    const dt = (now - lastTime) / 1000
-    lastTime = now
-    accumulator += dt
-
-    while (accumulator >= PHYSICS_DT) {
-      bodies.forEach((body) => {
-        if (!body.rb) return
-        if (!body.prevPos) body.prevPos = new Vector3()
-        if (!body.currPos) body.currPos = new Vector3()
-        if (!body.prevRot) body.prevRot = new Quaternion()
-        if (!body.currRot) body.currRot = new Quaternion()
-
-        body.prevPos.copy(body.currPos)
-        body.prevRot.copy(body.currRot)
-      })
-
-      world.step()
-
-      bodies.forEach((body) => {
-        if (body.update) body.update()
-        if (body.rb) {
-          const t = body.rb.translation()
-          const r = body.rb.rotation()
-
-          body.currPos.set(t.x, t.y, t.z)
-          body.currRot.set(r.x, r.y, r.z, r.w)
-        }
-      })
-
-      accumulator -= PHYSICS_DT
-    }
-
-    const alpha = accumulator / PHYSICS_DT
-
-    bodies.forEach((body) => {
-      if (!body.rb || !body.mesh) return
-
-      if (!body.prevPos || !body.currPos) {
-        body.mesh.position.copy(body.rb.translation())
-        body.mesh.quaternion.copy(body.rb.rotation())
-        return
+  bodies.forEach((body) => {
+    if (body.mesh && body.rb) {
+      body.snapshot = {
+        pos_old: new Vector3(),
+        rot_old: new Quaternion(),
+        pos: new Vector3(),
+        rot: new Quaternion(),
       }
+    }
+  })
 
-      body.mesh.position.lerpVectors(body.prevPos, body.currPos, alpha)
-      body.mesh.quaternion.slerpQuaternions(body.prevRot, body.currRot, alpha)
-
-      if (body.draw) body.draw()
+  const physics_loop = () => {
+    bodies.forEach((body) => {
+      if (body.snapshot) {
+        body.snapshot.pos_old.copy(body.snapshot.pos)
+        body.snapshot.rot_old.copy(body.snapshot.rot)
+      }
     })
 
-    controls.update(dt)
-    three.render(scene, camera)
-    requestAnimationFrame(frame)
-  }
+    world.step()
 
-  frame()
+    bodies.forEach((body) => {
+      if (body.update) body.update()
+      if (body.snapshot) {
+        body.snapshot.pos.copy(body.rb.translation())
+        body.snapshot.rot.copy(body.rb.rotation())
+      }
+    })
+
+    setTimeout(physics_loop, 1000 / 60)
+  }
+  physics_loop()
+
+  const frame = () => {
+    const dt = clock.getDelta()
+    controls.update(dt)
+
+    const alpha = dt / world.timestep
+
+    bodies.forEach((body) => {
+      if (body.mesh && body.rb) {
+        // body.mesh.position.lerp(body.rb.translation(), 0.4)
+        // body.mesh.quaternion.slerp(
+        //   new Quaternion().copy(body.rb.rotation()),
+        //   0.4
+        // )
+        // body.mesh.position.copy(body.rb.translation())
+        // body.mesh.quaternion.copy(body.rb.rotation())
+        body.mesh.position.lerpVectors(
+          body.snapshot.pos_old,
+          body.snapshot.pos,
+          alpha
+        )
+        body.mesh.quaternion.slerpQuaternions(
+          body.snapshot.rot_old,
+          body.snapshot.rot,
+          alpha
+        )
+      }
+      if (body.draw) body.draw()
+    })
+    three.render(scene, camera)
+  }
+  three.setAnimationLoop(frame)
 }
