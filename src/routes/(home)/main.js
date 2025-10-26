@@ -231,45 +231,36 @@ export async function scene(canvas) {
     })
   })
 
-  // --- constants for fixed-step physics ---
   const PHYSICS_DT = 1 / 60
   let accumulator = 0
   let lastTime = performance.now()
 
-  // --- main render loop ---
   const frame = () => {
     const now = performance.now()
     const dt = (now - lastTime) / 1000
     lastTime = now
     accumulator += dt
 
-    // Step physics at fixed timestep(s)
     while (accumulator >= PHYSICS_DT) {
       bodies.forEach((body) => {
         if (!body.rb) return
-
-        // Initialize prev/curr if missing (first frame)
         if (!body.prevPos) body.prevPos = new Vector3()
         if (!body.currPos) body.currPos = new Vector3()
         if (!body.prevRot) body.prevRot = new Quaternion()
         if (!body.currRot) body.currRot = new Quaternion()
 
-        // Shift current → previous
         body.prevPos.copy(body.currPos)
         body.prevRot.copy(body.currRot)
       })
 
-      // --- step the physics world ---
       world.step()
 
-      // Update each body’s current transform and run update() logic
       bodies.forEach((body) => {
         if (body.update) body.update()
         if (body.rb) {
-          const t = body.rb.translation() // Rapier vector
-          const r = body.rb.rotation() // Rapier quaternion
+          const t = body.rb.translation()
+          const r = body.rb.rotation()
 
-          // Convert Rapier vectors/quaternions to Three.js
           body.currPos.set(t.x, t.y, t.z)
           body.currRot.set(r.x, r.y, r.z, r.w)
         }
@@ -278,24 +269,18 @@ export async function scene(canvas) {
       accumulator -= PHYSICS_DT
     }
 
-    // --- compute interpolation factor (0 → 1 between physics frames) ---
     const alpha = accumulator / PHYSICS_DT
 
-    // --- render interpolation ---
     bodies.forEach((body) => {
       if (!body.rb || !body.mesh) return
 
-      // Fallback if missing history
       if (!body.prevPos || !body.currPos) {
         body.mesh.position.copy(body.rb.translation())
         body.mesh.quaternion.copy(body.rb.rotation())
         return
       }
 
-      // Lerp position
       body.mesh.position.lerpVectors(body.prevPos, body.currPos, alpha)
-
-      // Slerp rotation
       body.mesh.quaternion.slerpQuaternions(body.prevRot, body.currRot, alpha)
 
       if (body.draw) body.draw()
