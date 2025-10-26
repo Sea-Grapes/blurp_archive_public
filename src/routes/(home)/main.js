@@ -121,9 +121,20 @@ export async function scene(canvas) {
 
       this.rb.setTranslation(v3(0, 1, 0), false)
       this.rb.lockRotations(true)
+
+      this.can_jump = true
+
+      // world.onColliderBeginContact(this.collider, ground_tmp.collider, () => {
+      //   this.can_jump = true
+      // })
     }
 
     update() {
+      if (input.space && this.can_jump) {
+        this.can_jump = false
+        this.rb.applyImpulse(v3(0, 0.8, 0), true)
+      }
+
       let vel = this.rb.linvel()
       let move = input.vector.multiplyScalar(5)
       move.rotateAround(new Vector2(0, 0), degToRad(-45))
@@ -226,11 +237,14 @@ export async function scene(canvas) {
 
     bodies.forEach((body) => {
       if (body.mesh && body.rb) {
-        body.mesh.position.lerp(body.rb.translation(), 0.4)
-        body.mesh.quaternion.slerp(
-          new Quaternion().copy(body.rb.rotation()),
-          0.4
-        )
+        // body.mesh.position.lerp(body.rb.translation(), 0.4)
+        // body.mesh.quaternion.slerp(
+        //   new Quaternion().copy(body.rb.rotation()),
+        //   0.4
+        // )
+
+        body.mesh.position.copy(body.rb.translation())
+        body.mesh.quaternion.copy(body.rb.rotation())
       }
       if (body.draw) body.draw()
     })
