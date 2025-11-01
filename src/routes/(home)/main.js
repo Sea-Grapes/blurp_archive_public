@@ -20,6 +20,7 @@ import { GLTFLoader } from 'three/examples/jsm/Addons.js'
 import { subsetOfTHREE } from './camera'
 
 import {
+  Ball,
   Collider,
   ColliderDesc,
   HalfSpace,
@@ -134,20 +135,24 @@ export async function scene(canvas) {
     }
 
     update() {
-      const rayDir = { x: 0, y: -1, z: 0 }
-      const rayLength = 0.5
       const rayOrigin = this.rb.translation()
-      const ray = new Ray(rayOrigin, rayDir)
-      const hit = world.castRay(
-        ray,
-        rayLength,
+      const hit = world.castShape(
+        rayOrigin,
+        new Quaternion(0, 0, 0, 1),
+        new Vector3(0, -1, 0),
+        new Ball(0.24),
+        0,
+        0.3,
         true,
         undefined,
         undefined,
         this.collider
       )
 
-      this.can_jump = hit !== null
+      console.log(hit)
+
+      let pre_vel = this.rb.linvel()
+      this.can_jump = hit !== null && pre_vel.y <= 0.1
 
       if (input.space && this.can_jump) {
         this.can_jump = false
