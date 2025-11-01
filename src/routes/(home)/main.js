@@ -6,6 +6,7 @@ import {
   DirectionalLight,
   HemisphereLight,
   Mesh,
+  MeshNormalMaterial,
   MeshStandardMaterial,
   PerspectiveCamera,
   PlaneGeometry,
@@ -53,7 +54,8 @@ export async function scene(canvas) {
 
   const controls = new CameraControls(camera, canvas)
   controls.mouseButtons.left = CameraControls.ACTION.SCREEN_PAN
-  controls.mouseButtons.right = CameraControls.ACTION.SCREEN_PAN
+  // controls.mouseButtons.right = CameraControls.ACTION.SCREEN_PAN
+  controls.mouseButtons.right = CameraControls.ACTION.ROTATE
   controls.minDistance = cam_start_pos.length()
   controls.maxDistance = controls.minDistance + 7
 
@@ -119,7 +121,7 @@ export async function scene(canvas) {
         collider: ColliderDesc.capsule(0.2, 0.25),
       })
 
-      this.rb.setTranslation(v3(0, 1, 0), false)
+      this.rb.setTranslation(v3(0, 5, 0), false)
       this.rb.lockRotations(true)
 
       this.can_jump = true
@@ -146,7 +148,9 @@ export async function scene(canvas) {
 
     draw() {
       let pos = this.rb.translation()
-      if (input.vector.length() > 0) {
+
+      let moving = v3().copy(this.rb.linvel())
+      if (moving.length() > 0) {
         controls.moveTo(pos.x, pos.y, pos.z, true)
       }
       // controls.moveTo(v3().copy(this.rb.translation()))
@@ -213,6 +217,9 @@ export async function scene(canvas) {
   new BoxTest(v3(2, 2, -5))
   // ground_tmp.collider.setTranslation(v3(0, 0, 0))
 
+  const mat_normal = new MeshNormalMaterial()
+  const mat_standard = new MeshStandardMaterial({ color: 0x888888 })
+
   const terrain_img = new Image()
   terrain_img.src = 'test.png'
   terrain_img.onload = () => {
@@ -226,7 +233,32 @@ export async function scene(canvas) {
     for (let i = 1, j = 0; i < img_data.length; i += 4, j++) {
       heights[j] = img_data[i] / 255
     }
-    console.log(heights)
+
+    const phys_heights = new Float32Array(terrain_res ** 2)
+    for (let y = 0; y < terrain_res; y++) {
+      for (let x = 0; x < terrain_res; x++) {
+        phys_heights[x * terrain_res + y] = heights[y * terrain_res + x]
+      }
+    }
+
+    const geo = new PlaneGeometry(10, 10, terrain_res - 1, terrain_res - 1)
+    for (let i = 0; i < geo.attributes.position.count; i++) {
+      geo.attributes.position.setZ(i, heights[i])
+    }
+    geo.computeVertexNormals()
+
+    const mesh = new Mesh(geo, mat_normal)
+    mesh.rotation.x = degToRad(-90)
+    scene.add(mesh)
+
+    console.log(phys_heights)
+    const collider = ColliderDesc.heightfield(
+      terrain_res - 1,
+      terrain_res - 1,
+      phys_heights,
+      { x: 10, y: 1, z: 10 }
+    )
+    world.createCollider(collider)
   }
 
   gltf.load('scene_2.glb', (glb) => {
