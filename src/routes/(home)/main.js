@@ -1,6 +1,7 @@
 import CameraControls from 'camera-controls'
 import {
   BoxGeometry,
+  CanvasTexture,
   CapsuleGeometry,
   Clock,
   DirectionalLight,
@@ -175,7 +176,7 @@ export async function scene(canvas) {
       let pos = this.rb.translation()
 
       let moving = v3().copy(this.rb.linvel())
-      if (moving.length() > 0) {
+      if (moving.length() > 0.1) {
         controls.moveTo(pos.x, pos.y, pos.z, true)
       }
       // controls.moveTo(v3().copy(this.rb.translation()))
@@ -272,7 +273,28 @@ export async function scene(canvas) {
     }
     geo.computeVertexNormals()
 
-    const mesh = new Mesh(geo, mat_normal)
+    function gradient() {
+      const canvas = new OffscreenCanvas(3, 1)
+      const ctx = canvas.getContext('2d')
+
+      const gradient = ctx.createLinearGradient(0, 0, 3, 0)
+      gradient.addColorStop(0, '#2d5016') // dark green
+      gradient.addColorStop(0.5, '#6b8e23') // olive green
+      gradient.addColorStop(1, '#9cba7f') // light green
+      ctx.fillStyle = gradient
+      ctx.fillRect(0, 0, 3, 1)
+
+      const grad_texture = new CanvasTexture(canvas)
+      const mat = new MeshStandardMaterial({
+        map: grad_texture,
+      })
+
+      return mat
+    }
+
+    let mat_gradient = gradient()
+
+    const mesh = new Mesh(geo, mat_gradient)
     mesh.rotation.x = degToRad(-90)
     scene.add(mesh)
 
