@@ -149,10 +149,12 @@ export async function scene(canvas) {
         this.collider
       )
 
-      console.log(hit)
+      // console.log(hit)
 
       let pre_vel = this.rb.linvel()
       this.can_jump = hit !== null && pre_vel.y <= 0.1
+
+      // console.log(this.can_jump)
 
       if (input.space && this.can_jump) {
         this.can_jump = false
