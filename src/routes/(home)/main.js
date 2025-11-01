@@ -23,6 +23,7 @@ import {
   Collider,
   ColliderDesc,
   HalfSpace,
+  Ray,
   RigidBody,
   RigidBodyDesc,
   World,
@@ -123,6 +124,7 @@ export async function scene(canvas) {
 
       this.rb.setTranslation(v3(0, 5, 0), false)
       this.rb.lockRotations(true)
+      this.rb.setGravityScale(2, true)
 
       this.can_jump = true
 
@@ -132,20 +134,34 @@ export async function scene(canvas) {
     }
 
     update() {
+      const rayDir = { x: 0, y: -1, z: 0 }
+      const rayLength = 0.5
+      const rayOrigin = this.rb.translation()
+      const ray = new Ray(rayOrigin, rayDir)
+      const hit = world.castRay(
+        ray,
+        rayLength,
+        true,
+        undefined,
+        undefined,
+        this.collider
+      )
+
+      // console.log(hit)
+      this.can_jump = hit !== null
+
       if (input.space && this.can_jump) {
         this.can_jump = false
-        this.rb.applyImpulse(v3(0, 0.8, 0), true)
+        this.rb.applyImpulse(v3(0, 1, 0), true)
+        console.log('applying impulse')
       }
 
       let vel = this.rb.linvel()
-      // let move = input.vector.multiplyScalar(5)
-      // move.rotateAround(new Vector2(0, 0), degToRad(-45))
-      let move = new Vector3(input.vector.x, 0, input.vector.y)
-        .applyAxisAngle(new Vector3(0, 1, 0), camera.rotation.y)
-        .multiplyScalar(5)
+      let move = input.vector.multiplyScalar(5)
+      move.rotateAround(new Vector2(0, 0), degToRad(-45))
 
       vel.x = move.x
-      vel.z = move.z
+      vel.z = move.y
       this.rb.setLinvel(vel, true)
     }
 
@@ -254,7 +270,7 @@ export async function scene(canvas) {
     mesh.rotation.x = degToRad(-90)
     scene.add(mesh)
 
-    console.log(phys_heights)
+    // console.log(phys_heights)
     const collider = ColliderDesc.heightfield(
       terrain_res - 1,
       terrain_res - 1,
@@ -264,14 +280,14 @@ export async function scene(canvas) {
     world.createCollider(collider)
   }
 
-  gltf.load('scene_2.glb', (glb) => {
-    scene.add(glb.scene)
-    glb.scene.traverse((node) => {
-      if (node.name === 'terrain') {
-        node.receiveShadow = true
-      }
-    })
-  })
+  // gltf.load('scene_2.glb', (glb) => {
+  //   scene.add(glb.scene)
+  //   glb.scene.traverse((node) => {
+  //     if (node.name === 'terrain') {
+  //       node.receiveShadow = true
+  //     }
+  //   })
+  // })
 
   gltf.load('scene_1.glb', (glb) => {
     scene.add(glb.scene)
