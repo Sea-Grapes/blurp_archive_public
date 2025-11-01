@@ -138,11 +138,14 @@ export async function scene(canvas) {
       }
 
       let vel = this.rb.linvel()
-      let move = input.vector.multiplyScalar(5)
-      move.rotateAround(new Vector2(0, 0), degToRad(-45))
+      // let move = input.vector.multiplyScalar(5)
+      // move.rotateAround(new Vector2(0, 0), degToRad(-45))
+      let move = new Vector3(input.vector.x, 0, input.vector.y)
+        .applyAxisAngle(new Vector3(0, 1, 0), camera.rotation.y)
+        .multiplyScalar(5)
 
       vel.x = move.x
-      vel.z = move.y
+      vel.z = move.z
       this.rb.setLinvel(vel, true)
     }
 
