@@ -148,11 +148,12 @@ export async function scene(canvas) {
       )
 
       // console.log(hit)
-      this.can_jump = hit !== null
+      let pre_vel = this.rb.linvel()
+      this.can_jump = hit !== null && pre_vel.y <= 0.1
 
       if (input.space && this.can_jump) {
         this.can_jump = false
-        this.rb.applyImpulse(v3(0, 1, 0), true)
+        this.rb.applyImpulse(v3(0, 1.5, 0), true)
         console.log('applying impulse')
       }
 
