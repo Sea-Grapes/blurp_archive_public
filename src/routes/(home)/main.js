@@ -213,6 +213,22 @@ export async function scene(canvas) {
   new BoxTest(v3(2, 2, -5))
   // ground_tmp.collider.setTranslation(v3(0, 0, 0))
 
+  const terrain_img = new Image()
+  terrain_img.src = 'test.png'
+  terrain_img.onload = () => {
+    const terrain_res = 10
+    const canvas = new OffscreenCanvas(terrain_res, terrain_res)
+    const ctx = canvas.getContext('2d', { alpha: false })
+    ctx.drawImage(terrain_img, 0, 0, terrain_res, terrain_res)
+    const img_data = ctx.getImageData(0, 0, terrain_res, terrain_res).data
+
+    const heights = new Float32Array(terrain_res ** 2)
+    for (let i = 1, j = 0; i < img_data.length; i += 4, j++) {
+      heights[j] = img_data[i] / 255
+    }
+    console.log(heights)
+  }
+
   gltf.load('scene_2.glb', (glb) => {
     scene.add(glb.scene)
     glb.scene.traverse((node) => {
