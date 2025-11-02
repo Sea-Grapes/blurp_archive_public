@@ -1,9 +1,20 @@
-import { Clock, PerspectiveCamera, Scene, WebGLRenderer } from 'three'
+import {
+  Clock,
+  DirectionalLight,
+  HemisphereLight,
+  Mesh,
+  MeshStandardMaterial,
+  PerspectiveCamera,
+  PlaneGeometry,
+  Scene,
+  WebGLRenderer,
+} from 'three'
 import { Subset } from './Subset'
 import { World } from '@dimforge/rapier3d'
 import CameraControls from 'camera-controls'
 import { v3 } from './Utils'
 import { Pane } from 'tweakpane'
+import { degToRad } from 'three/src/math/MathUtils.js'
 
 export const exp = new (class {
   start(canvas) {
@@ -14,7 +25,8 @@ export const exp = new (class {
     this.setRenderer()
     this.setPhysics()
     this.setCamera()
-    this.setDraw()
+    this.setTick()
+    this.setTempWorld()
   }
 
   setDebug() {
@@ -40,7 +52,7 @@ export const exp = new (class {
   }
 
   setPhysics() {
-    this.world = new World({ x: 0.0, y: -9.81, z: 0.0 })
+    this.physics = new World({ x: 0.0, y: -9.81, z: 0.0 })
     this.bodies = new Set()
     this.clock = new Clock()
 
@@ -66,15 +78,48 @@ export const exp = new (class {
       this.three.setSize(width, height, false)
       this.camera.aspect = width / height
       this.camera.updateProjectionMatrix()
-      this.draw()
+      this.tick()
     }).observe(this.canvas)
   }
 
-  setDraw() {
-    this.three.setAnimationLoop(() => this.draw())
+  setTick() {
+    this.three.setAnimationLoop(() => this.tick())
   }
 
-  draw() {
+  tick() {
     const dt = Math.min(this.clock.getDelta(), 0.1)
+    this.controls.update(dt)
+    this.physics.timestep = dt
+    this.physics.step()
+
+    this.bodies.forEach((body) => {
+      if (body.tick) body.tick()
+    })
+
+    this.bodies.forEach((body) => {
+      if (body.mesh && body.rb) {
+        body.mesh.position.copy(body.rb.translation())
+        body.mesh.quaternion.copy(body.rb.rotation())
+      }
+      if (body.draw) body.draw()
+    })
+    this.three.render(this.scene, this.camera)
+  }
+
+  setTempWorld() {
+    DirectionalLight
+    const li_base = new HemisphereLight(0xffffff, 0x8d8d8d, 3)
+    this.scene.add(li_base)
+    const li_dir = new DirectionalLight(0xffffff, 3)
+    li_dir.position.set(5, 10, 5)
+    li_dir.intensity = 0.4
+    li_dir.castShadow = true
+    this.scene.add(li_dir)
+
+    const mat_base = new MeshStandardMaterial({ color: 0x43b4fa })
+    const base = new Mesh(new PlaneGeometry(50, 50, 1, 1), mat_base)
+    base.rotation.x = degToRad(-90)
+    base.position.y = -0.1
+    this.scene.add(base)
   }
 })()
