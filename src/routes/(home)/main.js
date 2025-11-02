@@ -149,10 +149,6 @@ export async function scene(canvas) {
       this.rb.setGravityScale(1.5, true)
 
       this.can_jump = true
-
-      // world.onColliderBeginContact(this.collider, ground_tmp.collider, () => {
-      //   this.can_jump = true
-      // })
     }
 
     update() {
@@ -170,12 +166,8 @@ export async function scene(canvas) {
         this.collider
       )
 
-      // console.log(hit)
-
       let pre_vel = this.rb.linvel()
       this.can_jump = hit !== null && pre_vel.y <= 0.1
-
-      // console.log(this.can_jump)
 
       if (input.space && this.can_jump) {
         this.can_jump = false
@@ -261,7 +253,6 @@ export async function scene(canvas) {
   }
 
   new BoxTest(v3(2, 2, -5))
-  // ground_tmp.collider.setTranslation(v3(0, 0, 0))
 
   const mat_normal = new MeshNormalMaterial()
   const mat_standard = new MeshStandardMaterial({ color: 0x888888 })
@@ -327,7 +318,6 @@ export async function scene(canvas) {
     mesh.rotation.x = degToRad(-90)
     scene.add(mesh)
 
-    // console.log(phys_heights)
     const collider = ColliderDesc.heightfield(
       terrain_res - 1,
       terrain_res - 1,
@@ -337,23 +327,14 @@ export async function scene(canvas) {
     world.createCollider(collider)
   }
 
-  // gltf.load('scene_2.glb', (glb) => {
+  // gltf.load('scene_1.glb', (glb) => {
   //   scene.add(glb.scene)
   //   glb.scene.traverse((node) => {
-  //     if (node.name === 'terrain') {
-  //       node.receiveShadow = true
+  //     if (node.type === 'Mesh') {
+  //       node.castShadow = true
   //     }
   //   })
   // })
-
-  gltf.load('scene_1.glb', (glb) => {
-    scene.add(glb.scene)
-    glb.scene.traverse((node) => {
-      if (node.type === 'Mesh') {
-        node.castShadow = true
-      }
-    })
-  })
 
   const frame = () => {
     const dt = clock.getDelta()
@@ -377,15 +358,4 @@ export async function scene(canvas) {
   }
 
   three.setAnimationLoop(frame)
-
-  // const physics_loop = () => {
-  //   world.step()
-
-  //   bodies.forEach((body) => {
-  //     if (body.update) body.update()
-  //   })
-
-  //   setTimeout(physics_loop, 1000 / 60)
-  // }
-  // physics_loop()
 }

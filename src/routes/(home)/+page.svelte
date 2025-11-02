@@ -1,11 +1,11 @@
 <script lang='ts'>
+  import { exp } from "$exp"
   import { onMount } from "svelte"
-  import { scene } from "./main"
 
   let canvas: HTMLCanvasElement
 
   onMount(() => {
-    scene(canvas)
+    exp.start(canvas)
   })
 </script>
 

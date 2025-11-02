@@ -19,6 +19,7 @@
 		"camera-controls": "^3.1.0",
 		"svelte": "^5.39.5",
 		"svelte-check": "^4.3.2",
+		"tweakpane": "^4.0.5",
 		"typescript": "^5.9.2",
 		"vite": "^7.1.7",
 		"vite-plugin-top-level-await": "^1.6.0",
