@@ -1,9 +1,11 @@
 import CameraControls from 'camera-controls'
 import {
+  AmbientLight,
   BoxGeometry,
   CanvasTexture,
   CapsuleGeometry,
   Clock,
+  Color,
   DirectionalLight,
   HemisphereLight,
   Mesh,
@@ -13,6 +15,7 @@ import {
   PlaneGeometry,
   Quaternion,
   Scene,
+  ShaderMaterial,
   Vector2,
   Vector3,
   WebGLRenderer,
@@ -31,6 +34,17 @@ import {
   World,
 } from '@dimforge/rapier3d'
 import { degToRad } from 'three/src/math/MathUtils.js'
+
+import glsl_ground from './ground.glsl?raw'
+
+function splitShader(string) {
+  let parts = string.split(/\/\/\s*@fragment/)
+
+  return {
+    vertexShader: parts[0],
+    fragmentShader: parts[1],
+  }
+}
 
 export async function scene(canvas) {
   const v3 = (x = 0, y = x, z = x) => new Vector3(x, y, z)
@@ -105,13 +119,19 @@ export async function scene(canvas) {
   li_dir.castShadow = true
   scene.add(li_dir)
 
-  let water = new Mesh(
-    new PlaneGeometry(50, 50, 1, 1),
-    new MeshStandardMaterial({ color: 0x03c6fc })
-  )
+  const mat_water = new MeshStandardMaterial({ color: '#03fcf0' })
+  mat_water.opacity = 0.6
+  mat_water.transparent = true
+  let water = new Mesh(new PlaneGeometry(50, 50, 1, 1), mat_water)
   water.rotation.x = degToRad(-90)
-  water.position.y = -0.5
+  water.position.y = 0.5
   scene.add(water)
+
+  const mat_base = new MeshStandardMaterial({ color: 0x43b4fa })
+  let base = new Mesh(new PlaneGeometry(50, 50, 1, 1), mat_base)
+  base.rotation.x = degToRad(-90)
+  base.position.y = -0.1
+  scene.add(base)
 
   const player = new (class extends Body {
     constructor() {
@@ -273,6 +293,8 @@ export async function scene(canvas) {
     }
     geo.computeVertexNormals()
 
+    // console.log(splitShader(glsl_ground))
+
     function gradient() {
       const canvas = new OffscreenCanvas(3, 1)
       const ctx = canvas.getContext('2d')
@@ -294,7 +316,14 @@ export async function scene(canvas) {
 
     let mat_gradient = gradient()
 
-    const mesh = new Mesh(geo, mat_gradient)
+    const data = splitShader(glsl_ground)
+    data.uniforms = {
+      uTop: { value: new Color(0xffcd38).convertLinearToSRGB() },
+      uMid: { value: new Color(0x43fac6).convertLinearToSRGB() },
+      uEnd: { value: new Color(0x43b4fa).convertLinearToSRGB() },
+    }
+    const mat_shader = new ShaderMaterial(data)
+    const mesh = new Mesh(geo, mat_shader)
     mesh.rotation.x = degToRad(-90)
     scene.add(mesh)
 
@@ -330,7 +359,7 @@ export async function scene(canvas) {
     const dt = clock.getDelta()
     controls.update(dt)
 
-    world.timestep = dt
+    world.timestep = Math.min(dt, 0.1)
     world.step()
 
     bodies.forEach((body) => {
