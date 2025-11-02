@@ -16,7 +16,7 @@ import { v3 } from './Utils'
 import { Pane } from 'tweakpane'
 import { degToRad } from 'three/src/math/MathUtils.js'
 
-export const exp = new (class {
+export const app = new (class {
   start(canvas) {
     if (!canvas) location.reload()
     this.canvas = canvas
@@ -30,6 +30,8 @@ export const exp = new (class {
   }
 
   setDebug() {
+    window.app = this
+
     this.params = {
       colliders: false,
     }
