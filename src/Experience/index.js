@@ -15,6 +15,7 @@ import CameraControls from 'camera-controls'
 import { v3 } from './Utils'
 import { Pane } from 'tweakpane'
 import { degToRad } from 'three/src/math/MathUtils.js'
+import { PhysicsDebug } from './Debug'
 
 export const app = new (class {
   start(canvas) {
@@ -32,14 +33,13 @@ export const app = new (class {
   setDebug() {
     window.app = this
 
-    this.params = {
+    this.options = {
       colliders: false,
     }
     this.pane = new Pane({
       title: 'Blurp Tech',
     })
 
-    this.debug = {}
   }
 
   setRenderer() {
@@ -58,7 +58,8 @@ export const app = new (class {
     this.bodies = new Set()
     this.clock = new Clock()
 
-    this.pane.addBinding(this.params, 'colliders')
+    this.physicsDebug = new PhysicsDebug()
+    this.pane.addBinding(this.options, 'colliders') // Todo: move to Debug class
   }
 
   setCamera() {
@@ -93,6 +94,7 @@ export const app = new (class {
     this.controls.update(dt)
     this.physics.timestep = dt
     this.physics.step()
+    this.physicsDebug.update()
 
     this.bodies.forEach((body) => {
       if (body.tick) body.tick()
