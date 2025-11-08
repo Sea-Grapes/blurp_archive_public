@@ -1,4 +1,12 @@
 import {
+  ColliderDesc,
+  HalfSpace,
+  RigidBodyDesc,
+  World,
+} from '@dimforge/rapier3d'
+import CameraControls from 'camera-controls'
+import {
+  BoxGeometry,
   Clock,
   DirectionalLight,
   HemisphereLight,
@@ -9,29 +17,35 @@ import {
   Scene,
   WebGLRenderer,
 } from 'three'
-import { Subset } from './Subset'
-import { World } from '@dimforge/rapier3d'
-import CameraControls from 'camera-controls'
-import { v3 } from './Utils'
-import { Pane } from 'tweakpane'
 import { degToRad } from 'three/src/math/MathUtils.js'
+import { Pane } from 'tweakpane'
 import { PhysicsDebug } from './Debug'
+import { Subset } from './Subset'
+import { Signal, v3 } from './Utils'
+import { Body } from './World/Body'
 
 export const app = new (class {
   start(canvas) {
     if (!canvas) location.reload()
     this.canvas = canvas
 
-    this.setDebug()
+    this.setData()
     this.setRenderer()
+    this.setDebug()
     this.setPhysics()
     this.setCamera()
     this.setTick()
     this.setTempWorld()
   }
 
+  setData() {
+    this.onTick = Signal()
+  }
+
   setDebug() {
     window.app = this
+
+    if (!location.hash.includes('debug')) return
 
     this.options = {
       colliders: false,
@@ -40,6 +54,7 @@ export const app = new (class {
       title: 'Blurp Tech',
     })
 
+    this.physicsDebug = new PhysicsDebug()
   }
 
   setRenderer() {
@@ -58,8 +73,7 @@ export const app = new (class {
     this.bodies = new Set()
     this.clock = new Clock()
 
-    this.physicsDebug = new PhysicsDebug()
-    this.pane.addBinding(this.options, 'colliders') // Todo: move to Debug class
+    // this.pane.addBinding(this.options, 'colliders') // Todo: move to Debug class
   }
 
   setCamera() {
@@ -94,7 +108,8 @@ export const app = new (class {
     this.controls.update(dt)
     this.physics.timestep = dt
     this.physics.step()
-    this.physicsDebug.update()
+
+    this.onTick.call(dt)
 
     this.bodies.forEach((body) => {
       if (body.tick) body.tick()
@@ -111,7 +126,6 @@ export const app = new (class {
   }
 
   setTempWorld() {
-    DirectionalLight
     const li_base = new HemisphereLight(0xffffff, 0x8d8d8d, 3)
     this.scene.add(li_base)
     const li_dir = new DirectionalLight(0xffffff, 3)
@@ -120,10 +134,23 @@ export const app = new (class {
     li_dir.castShadow = true
     this.scene.add(li_dir)
 
-    const mat_base = new MeshStandardMaterial({ color: 0x43b4fa })
+    const mat_base = new MeshStandardMaterial({ color: 0xededed })
     const base = new Mesh(new PlaneGeometry(50, 50, 1, 1), mat_base)
     base.rotation.x = degToRad(-90)
     base.position.y = -0.1
     this.scene.add(base)
+
+    new Body({
+      rb: RigidBodyDesc.dynamic().setTranslation(0, 5, 0),
+      collider: ColliderDesc.cuboid(0.5, 0.5, 0.5),
+      mesh: new Mesh(
+        new BoxGeometry(1, 1, 1),
+        new MeshStandardMaterial({ color: 0xff0000 })
+      ),
+    })
+
+    new Body({
+      collider: new ColliderDesc(new HalfSpace(v3(0, 1, 0))),
+    })
   }
 })()

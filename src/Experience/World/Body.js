@@ -6,9 +6,9 @@ export class Body {
     if (collider) this.collider = app.physics.createCollider(collider, this.rb)
     if (mesh) {
       this.mesh = mesh
-      scene.add(this.mesh)
+      app.scene.add(this.mesh)
     }
-    bodies.add(this)
+    app.bodies.add(this)
     if (callback) callback(this)
   }
 }
