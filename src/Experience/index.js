@@ -150,6 +150,11 @@ export const app = new (class {
     })
 
     new Body({
+      rb: RigidBodyDesc.dynamic().setTranslation(2, 8, 0),
+      collider: ColliderDesc.cuboid(0.5, 0.5, 0.5),
+    })
+
+    new Body({
       collider: new ColliderDesc(new HalfSpace(v3(0, 1, 0))),
     })
   }
