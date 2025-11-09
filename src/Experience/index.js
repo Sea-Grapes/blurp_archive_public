@@ -45,12 +45,15 @@ export const app = new (class {
   setDebug() {
     window.app = this
 
-    let hash = location.hash.slice(1)
-    if (!hash.startsWith('debug')) return
-    let data = new Set(location.hash.split('+'))
+    // let hash = location.hash.slice(1)
+    // if (!hash.startsWith('debug')) return
+    // let data = new Set(location.hash.split('+'))
+
+    let params = new URLSearchParams(location.search)
+    if (!params.has('debug')) return
 
     this.options = {
-      colliders: data.has('colliders') || false,
+      colliders: params.has('colliders') || false,
       rmb: 'SCREEN_PAN',
     }
     this.pane = new Pane({
