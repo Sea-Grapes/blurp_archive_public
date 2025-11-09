@@ -58,6 +58,17 @@ export const app = new (class {
     })
 
     this.physicsDebug = new PhysicsDebug()
+
+    this.pane
+      .addBinding(this.options, 'rmb', {
+        options: {
+          pan: 'SCREEN_PAN',
+          rotate: 'ROTATE',
+        },
+      })
+      .on('change', (e) => {
+        this.controls.mouseButtons.right = CameraControls.ACTION[e.value]
+      })
   }
 
   setRenderer() {
@@ -75,8 +86,6 @@ export const app = new (class {
     this.physics = new World({ x: 0.0, y: -9.81, z: 0.0 })
     this.bodies = new Set()
     this.clock = new Clock()
-
-    // this.pane.addBinding(this.options, 'colliders') // Todo: move to Debug class
   }
 
   setCamera() {
@@ -88,17 +97,6 @@ export const app = new (class {
     this.controls = new CameraControls(this.camera, this.canvas)
     this.controls.mouseButtons.left = CameraControls.ACTION.SCREEN_PAN
     this.controls.mouseButtons.right = CameraControls.ACTION.SCREEN_PAN
-
-    this.pane
-      .addBinding(this.options, 'rmb', {
-        options: {
-          pan: 'SCREEN_PAN',
-          rotate: 'ROTATE',
-        },
-      })
-      .on('change', (e) => {
-        this.controls.mouseButtons.right = CameraControls.ACTION[e.value]
-      })
 
     this.controls.minDistance = startPos.length()
     this.controls.maxDistance = this.controls.minDistance + 7
