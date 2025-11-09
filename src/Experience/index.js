@@ -24,6 +24,7 @@ import { Subset } from './Subset'
 import { Signal, v3 } from './Utils'
 import { Body } from './World/Body'
 import { Player } from './World/Player'
+import { Terrain } from './World/Terrain'
 
 export const app = new (class {
   start(canvas) {
@@ -176,5 +177,7 @@ export const app = new (class {
     })
 
     this.player = new Player()
+
+    new Terrain()
   }
 })()

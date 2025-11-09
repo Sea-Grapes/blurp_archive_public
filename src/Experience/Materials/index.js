@@ -15,9 +15,9 @@ export const Matcap = new ShaderMaterial({
 
 export const Ground = new ShaderMaterial({
   uniforms: {
-    uTop: { value: new Color(0xffcd38).convertLinearToSRGB() },
-    uMid: { value: new Color(0x43fac6).convertLinearToSRGB() },
-    uEnd: { value: new Color(0x43b4fa).convertLinearToSRGB() },
+    uTop: { value: new Color(0xffd942).convertLinearToSRGB() },
+    uMid: { value: new Color(0xffad42).convertLinearToSRGB() },
+    uEnd: { value: new Color(0xe28b1b).convertLinearToSRGB() },
   },
   ...splitShader(ground),
 })
