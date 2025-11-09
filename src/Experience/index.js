@@ -23,6 +23,7 @@ import { PhysicsDebug } from './Debug'
 import { Subset } from './Subset'
 import { Signal, v3 } from './Utils'
 import { Body } from './World/Body'
+import { Player } from './World/Player'
 
 export const app = new (class {
   start(canvas) {
@@ -173,5 +174,7 @@ export const app = new (class {
     new Body({
       collider: new ColliderDesc(new HalfSpace(v3(0, 1, 0))),
     })
+
+    this.player = new Player()
   }
 })()
