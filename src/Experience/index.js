@@ -51,6 +51,7 @@ export const app = new (class {
 
     this.options = {
       colliders: data.has('colliders') || false,
+      rmb: 'SCREEN_PAN',
     }
     this.pane = new Pane({
       title: 'Blurp Tech',
@@ -86,7 +87,19 @@ export const app = new (class {
 
     this.controls = new CameraControls(this.camera, this.canvas)
     this.controls.mouseButtons.left = CameraControls.ACTION.SCREEN_PAN
-    this.controls.mouseButtons.right = CameraControls.ACTION.ROTATE
+    this.controls.mouseButtons.right = CameraControls.ACTION.SCREEN_PAN
+
+    this.pane
+      .addBinding(this.options, 'rmb', {
+        options: {
+          pan: 'SCREEN_PAN',
+          rotate: 'ROTATE',
+        },
+      })
+      .on('change', (e) => {
+        this.controls.mouseButtons.right = CameraControls.ACTION[e.value]
+      })
+
     this.controls.minDistance = startPos.length()
     this.controls.maxDistance = this.controls.minDistance + 7
 
