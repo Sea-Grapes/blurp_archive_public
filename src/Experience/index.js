@@ -45,10 +45,12 @@ export const app = new (class {
   setDebug() {
     window.app = this
 
-    if (!location.hash.includes('debug')) return
+    let hash = location.hash.slice(1)
+    if (!hash.startsWith('debug')) return
+    let data = new Set(location.hash.split('+'))
 
     this.options = {
-      colliders: false,
+      colliders: data.has('colliders') || false,
     }
     this.pane = new Pane({
       title: 'Blurp Tech',

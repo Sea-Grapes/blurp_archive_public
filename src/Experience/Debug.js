@@ -9,7 +9,6 @@ import { Pane } from 'tweakpane'
 
 export class PhysicsDebug {
   constructor() {
-    this.visible = false
     this.geometry = new BufferGeometry()
     this.material = new LineBasicMaterial({ vertexColors: true })
     this.segments = new LineSegments(this.geometry, this.material)
@@ -17,16 +16,15 @@ export class PhysicsDebug {
     // this.segments.renderOrder = 999
     app.scene.add(this.segments)
 
-    app.pane.addBinding(app.options, 'colliders').on('change', () => {
-      this.visible = !this.visible
-      this.segments.visible = this.visible
+    app.pane.addBinding(app.options, 'colliders').on('change', (e) => {
+      this.segments.visible = e.value
     })
 
     app.onTick(() => this.update())
   }
 
   update() {
-    if (this.visible) {
+    if (app.options.colliders) {
       this.buffers = app.physics.debugRender()
       this.geometry.setAttribute(
         'position',
