@@ -52,7 +52,11 @@ export const app = new (class {
     // let data = new Set(location.hash.split('+'))
 
     let params = new URLSearchParams(location.search)
-    if (!params.has('debug')) return
+    if (!params.has('debug')) {
+      this.debug = false
+      return
+    }
+    this.debug = true
 
     this.options = {
       colliders: params.has('colliders') || false,

@@ -70,6 +70,8 @@ export class Terrain {
   }
 
   setDebug() {
+    if (!app.debug) return
+
     const f = app.pane.addFolder({ title: '🌱 Terrain', expanded: false })
     app.options.terrain = {
       top: '#ffd942',
