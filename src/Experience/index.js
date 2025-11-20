@@ -67,17 +67,6 @@ export const app = new (class {
     })
 
     this.physicsDebug = new PhysicsDebug()
-
-    this.pane
-      .addBinding(this.options, 'rmb', {
-        options: {
-          pan: 'SCREEN_PAN',
-          rotate: 'ROTATE',
-        },
-      })
-      .on('change', (e) => {
-        this.controls.mouseButtons.right = CameraControls.ACTION[e.value]
-      })
   }
 
   setRenderer() {
@@ -110,6 +99,9 @@ export const app = new (class {
     this.controls.minDistance = startPos.length()
     this.controls.maxDistance = this.controls.minDistance + 7
 
+    let startAzi = this.controls.azimuthAngle
+    let startPol = this.controls.polarAngle
+
     new ResizeObserver(() => {
       const width = this.canvas.clientWidth,
         height = this.canvas.clientHeight
@@ -119,6 +111,25 @@ export const app = new (class {
       this.camera.updateProjectionMatrix()
       this.tick()
     }).observe(this.canvas)
+
+    this.pane
+      .addBinding(this.options, 'rmb', {
+        options: {
+          pan: 'SCREEN_PAN',
+          rotate: 'ROTATE',
+        },
+      })
+      .on('change', (e) => {
+        this.controls.mouseButtons.right = CameraControls.ACTION[e.value]
+      })
+
+    this.pane
+      .addButton({
+        title: 'Reset camera',
+      })
+      .on('click', () => {
+        this.controls.rotateTo(startAzi, startPol)
+      })
   }
 
   setTick() {
