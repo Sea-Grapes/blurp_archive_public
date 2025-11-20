@@ -112,6 +112,7 @@ export const app = new (class {
       this.tick()
     }).observe(this.canvas)
 
+    if (!app.debug) return
     this.pane
       .addBinding(this.options, 'rmb', {
         options: {
