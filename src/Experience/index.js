@@ -161,19 +161,30 @@ export const app = new (class {
     const li_base = new HemisphereLight(0xffffff, 0x8d8d8d, 3)
     this.scene.add(li_base)
     const li_dir = new DirectionalLight(0xffffff, 3)
-    li_dir.position.set(5, 10, 5)
+    li_dir.position.set(8, 10, 0)
     li_dir.intensity = 0.4
     li_dir.castShadow = true
     this.scene.add(li_dir)
 
     if (app.debug) {
       this.options.scene = {
-        light_xy: { x: 5, y: 5 }
+        light_xy: { x: li_dir.position.x, y: li_dir.position.z },
+        light_z: 10
       }
       const f = this.pane.addFolder({
         title: '🧊 Scene'
       })
-      f.addBinding(this.options.scene, 'light_xy')
+      f.addBinding(this.options.scene, 'light_xy', {
+        x: { min: -20, max: 20 },
+        y: { min: -20, max: 20 }
+      }).on('change', (e) => {
+        // console.log(e)
+        li_dir.position.x = e.value.x
+        li_dir.position.z = e.value.y
+      })
+      f.addBinding(this.options.scene, 'light_z', { min: 0, max: 20 }).on('change', (e) => {
+        li_dir.position.y = e.value
+      })
     }
 
     const mat_base = new MeshStandardMaterial({ color: 0xededed })
