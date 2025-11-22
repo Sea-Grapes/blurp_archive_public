@@ -129,7 +129,7 @@ export const mdsxConfig = defineConfig({
   remarkPlugins: [remarkEnhancedImages],
   blueprints: {
     default: {
-      path: 'src/Markdown/Blog.svelte'
+      path: 'src/lib/md/Blog.svelte'
     }
   }
 })

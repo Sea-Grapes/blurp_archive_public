@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-import { parseMeta } from '$md/meta.ts'
+import { parseMeta } from '$lib/md/meta.ts'
 import { titleCase } from 'title-case'
 
 export const load = ({ params }) => {

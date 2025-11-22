@@ -1,5 +1,5 @@
 <script module>
-  import pre from './pre.svelte'
+  import pre from './Pre.svelte'
   import './prose.css'
   export { pre }
 </script>
