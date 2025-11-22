@@ -41,6 +41,7 @@ export const app = new (class {
 
   setDebug() {
     window.app = this
+    window.v3 = v3
 
     // let hash = location.hash.slice(1)
     // if (!hash.startsWith('debug')) return
@@ -54,8 +55,7 @@ export const app = new (class {
     this.debug = true
 
     this.options = {
-      colliders: params.has('colliders') || false,
-      rmb: 'SCREEN_PAN'
+      colliders: params.has('colliders') || false
     }
     this.pane = new Pane({
       title: 'Blurp Tech'
@@ -108,24 +108,27 @@ export const app = new (class {
     }).observe(this.canvas)
 
     if (!app.debug) return
-    this.pane
-      .addBinding(this.options, 'rmb', {
-        options: {
-          pan: 'SCREEN_PAN',
-          rotate: 'ROTATE'
-        }
-      })
-      .on('change', (e) => {
-        this.controls.mouseButtons.right = CameraControls.ACTION[e.value]
-      })
 
-    this.pane
-      .addButton({
-        title: 'Reset camera'
-      })
-      .on('click', () => {
-        this.controls.rotateTo(startAzi, startPol)
-      })
+    this.options.camera = {
+      rmb: 'SCREEN_PAN'
+    }
+    const f = this.pane.addFolder({
+      title: '📷 Camera'
+    })
+    f.addBinding(this.options.camera, 'rmb', {
+      options: {
+        pan: 'SCREEN_PAN',
+        rotate: 'ROTATE'
+      }
+    }).on('change', (e) => {
+      this.controls.mouseButtons.right = CameraControls.ACTION[e.value]
+    })
+    f.addButton({
+      title: 'reset',
+      label: 'rotation'
+    }).on('click', () => {
+      this.controls.rotateTo(startAzi, startPol)
+    })
   }
 
   setTick() {
@@ -163,8 +166,15 @@ export const app = new (class {
     li_dir.castShadow = true
     this.scene.add(li_dir)
 
-    this.options.light_xy = { x: 5, y: 5}
-    this.pane.addBinding(this.options, 'light_xy')
+    if (app.debug) {
+      this.options.scene = {
+        light_xy: { x: 5, y: 5 }
+      }
+      const f = this.pane.addFolder({
+        title: '🧊 Scene'
+      })
+      f.addBinding(this.options.scene, 'light_xy')
+    }
 
     const mat_base = new MeshStandardMaterial({ color: 0xededed })
     const base = new Mesh(new PlaneGeometry(50, 50, 1, 1), mat_base)
@@ -195,6 +205,6 @@ export const app = new (class {
 
     this.player = new Player()
 
-    // new Terrain()
+    new Terrain()
   }
 })()

@@ -1,13 +1,15 @@
 import { app } from '@app'
 import { Ground } from '@app/Materials'
+import { v3 } from '@app/Utils'
 import { ColliderDesc } from '@dimforge/rapier3d'
 import { Color, Mesh, PlaneGeometry } from 'three'
 
 export class Terrain {
-  constructor() {
+  constructor(startPos = v3(0, 0, -10)) {
     this.src = 'test.png'
     this.size = 10
     this.res = 10
+    this.startPos = startPos
 
     this.setImage()
   }
@@ -51,6 +53,7 @@ export class Terrain {
   setMesh() {
     this.mesh = new Mesh(this.geometry, Ground)
     this.mesh.rotation.x = -Math.PI / 2
+    this.mesh.position.copy(this.startPos)
     app.scene.add(this.mesh)
   }
 
@@ -59,7 +62,7 @@ export class Terrain {
       x: this.size,
       y: 1,
       z: this.size
-    })
+    }).setTranslation(...this.startPos.toArray())
     app.physics.createCollider(this.collider)
   }
 
