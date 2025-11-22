@@ -3,7 +3,7 @@ import { Body } from './Body'
 import { CapsuleGeometry, Mesh, MeshStandardMaterial, Quaternion, Vector2, Vector3 } from 'three'
 import { Ball, ColliderDesc, RigidBodyDesc } from '@dimforge/rapier3d'
 import { v2, v3 } from '@app/Utils'
-import { degToRad } from 'three/src/math/MathUtils.js'
+import { degToRad, radToDeg } from 'three/src/math/MathUtils.js'
 
 export class Player extends Body {
   constructor() {
@@ -88,7 +88,8 @@ export class Player extends Body {
 
     let vel = this.rb.linvel()
     let move = this.input.vector.multiplyScalar(5)
-    move.rotateAround(new Vector2(0, 0), degToRad(-45))
+    // Todo: eval if input.y is flipped
+    move.rotateAround(new Vector2(0, 0), -app.controls.azimuthAngle)
 
     vel.x = move.x
     vel.z = move.y
