@@ -1,13 +1,6 @@
 import { app } from '@app'
 import { Body } from './Body'
-import {
-  CapsuleGeometry,
-  Mesh,
-  MeshStandardMaterial,
-  Quaternion,
-  Vector2,
-  Vector3,
-} from 'three'
+import { CapsuleGeometry, Mesh, MeshStandardMaterial, Quaternion, Vector2, Vector3 } from 'three'
 import { Ball, ColliderDesc, RigidBodyDesc } from '@dimforge/rapier3d'
 import { v2, v3 } from '@app/Utils'
 import { degToRad } from 'three/src/math/MathUtils.js'
@@ -15,13 +8,12 @@ import { degToRad } from 'three/src/math/MathUtils.js'
 export class Player extends Body {
   constructor() {
     super({
-      mesh: new Mesh(
-        new CapsuleGeometry(0.25, 0.4),
-        new MeshStandardMaterial({ color: 0xabcdef })
-      ),
+      mesh: new Mesh(new CapsuleGeometry(0.25, 0.4), new MeshStandardMaterial({ color: 0xabcdef })),
       rb: RigidBodyDesc.dynamic(),
-      collider: ColliderDesc.capsule(0.2, 0.25),
+      collider: ColliderDesc.capsule(0.2, 0.25)
     })
+
+    this.mesh.castShadow = true
 
     this.setInput()
 
@@ -44,7 +36,7 @@ export class Player extends Body {
         let v = 0 + (this.w && -1) + (this.s && 1)
 
         return v2(h, v).normalize()
-      },
+      }
     }
 
     addEventListener('keydown', (e) => {

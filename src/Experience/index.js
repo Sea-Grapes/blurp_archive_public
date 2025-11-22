@@ -1,9 +1,4 @@
-import {
-  ColliderDesc,
-  HalfSpace,
-  RigidBodyDesc,
-  World,
-} from '@dimforge/rapier3d'
+import { ColliderDesc, HalfSpace, RigidBodyDesc, World } from '@dimforge/rapier3d'
 import CameraControls from 'camera-controls'
 import {
   BoxGeometry,
@@ -15,7 +10,7 @@ import {
   PerspectiveCamera,
   PlaneGeometry,
   Scene,
-  WebGLRenderer,
+  WebGLRenderer
 } from 'three'
 import { degToRad } from 'three/src/math/MathUtils.js'
 import { Pane } from 'tweakpane'
@@ -60,10 +55,10 @@ export const app = new (class {
 
     this.options = {
       colliders: params.has('colliders') || false,
-      rmb: 'SCREEN_PAN',
+      rmb: 'SCREEN_PAN'
     }
     this.pane = new Pane({
-      title: 'Blurp Tech',
+      title: 'Blurp Tech'
     })
 
     this.physicsDebug = new PhysicsDebug()
@@ -117,8 +112,8 @@ export const app = new (class {
       .addBinding(this.options, 'rmb', {
         options: {
           pan: 'SCREEN_PAN',
-          rotate: 'ROTATE',
-        },
+          rotate: 'ROTATE'
+        }
       })
       .on('change', (e) => {
         this.controls.mouseButtons.right = CameraControls.ACTION[e.value]
@@ -126,7 +121,7 @@ export const app = new (class {
 
     this.pane
       .addButton({
-        title: 'Reset camera',
+        title: 'Reset camera'
       })
       .on('click', () => {
         this.controls.rotateTo(startAzi, startPol)
@@ -168,32 +163,38 @@ export const app = new (class {
     li_dir.castShadow = true
     this.scene.add(li_dir)
 
+    this.options.light_xy = { x: 5, y: 5}
+    this.pane.addBinding(this.options, 'light_xy')
+
     const mat_base = new MeshStandardMaterial({ color: 0xededed })
     const base = new Mesh(new PlaneGeometry(50, 50, 1, 1), mat_base)
     base.rotation.x = degToRad(-90)
     base.position.y = -0.1
+    base.receiveShadow = true
     this.scene.add(base)
 
-    new Body({
-      rb: RigidBodyDesc.dynamic().setTranslation(0, 5, 0),
-      collider: ColliderDesc.cuboid(0.5, 0.5, 0.5),
-      mesh: new Mesh(
-        new BoxGeometry(1, 1, 1),
-        new MeshStandardMaterial({ color: 0xff0000 })
-      ),
-    })
+    new Body(
+      {
+        rb: RigidBodyDesc.dynamic().setTranslation(0, 5, 0),
+        collider: ColliderDesc.cuboid(0.5, 0.5, 0.5),
+        mesh: new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial({ color: 0xff0000 }))
+      },
+      (body) => {
+        body.mesh.castShadow = true
+      }
+    )
+
+    // new Body({
+    //   rb: RigidBodyDesc.dynamic().setTranslation(2, 8, 0),
+    //   collider: ColliderDesc.cuboid(0.5, 0.5, 0.5)
+    // })
 
     new Body({
-      rb: RigidBodyDesc.dynamic().setTranslation(2, 8, 0),
-      collider: ColliderDesc.cuboid(0.5, 0.5, 0.5),
-    })
-
-    new Body({
-      collider: new ColliderDesc(new HalfSpace(v3(0, 1, 0))),
+      collider: new ColliderDesc(new HalfSpace(v3(0, 1, 0)))
     })
 
     this.player = new Player()
 
-    new Terrain()
+    // new Terrain()
   }
 })()

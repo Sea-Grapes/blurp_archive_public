@@ -41,12 +41,7 @@ export class Terrain {
   }
 
   setGeometry() {
-    this.geometry = new PlaneGeometry(
-      this.size,
-      this.size,
-      this.res - 1,
-      this.res - 1
-    )
+    this.geometry = new PlaneGeometry(this.size, this.size, this.res - 1, this.res - 1)
     for (let i = 0; i < this.geometry.attributes.position.count; i++) {
       this.geometry.attributes.position.setZ(i, this.threeData[i])
     }
@@ -60,12 +55,11 @@ export class Terrain {
   }
 
   setCollider() {
-    this.collider = ColliderDesc.heightfield(
-      this.res - 1,
-      this.res - 1,
-      this.physicsData,
-      { x: this.size, y: 1, z: this.size }
-    )
+    this.collider = ColliderDesc.heightfield(this.res - 1, this.res - 1, this.physicsData, {
+      x: this.size,
+      y: 1,
+      z: this.size
+    })
     app.physics.createCollider(this.collider)
   }
 
@@ -76,7 +70,7 @@ export class Terrain {
     app.options.terrain = {
       top: '#ffd942',
       middle: '#ffad42',
-      bottom: '#e28b1b',
+      bottom: '#e28b1b'
     }
 
     f.addBinding(app.options.terrain, 'top').on('change', (ev) => {
