@@ -6,7 +6,7 @@ interface MetaData {
   date: string
 }
 
-export function processMeta(data: any): MetaData {
+export function parseMeta(data: any): MetaData {
   return {
     ...data,
     title: titleCase(data.title) ?? 'Untitled Post',

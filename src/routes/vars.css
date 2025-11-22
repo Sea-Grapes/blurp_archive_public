@@ -1,0 +1,52 @@
+:root {
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+
+  /* dynamic, semantic tokens */
+  --bg: #fefefe;
+  --bg-1: var(--gray-100);
+  --text: var(--gray-800);
+  --text-muted: var(--gray-500);
+
+  --fluid-1-5: clamp(1rem, -0.6364rem + 7.2727vw, 5rem);
+  --font-mono: 'Consolig', monospace;
+}
+
+.dark {
+  --bg: #151726;
+  --bg-1: #26293c;
+  --text: #e7e8eb;
+  --text-muted: var(--gray-300);
+}
+
+body {
+  color: var(--text-muted);
+  background-color: var(--bg);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+  line-height: 1.2;
+}
+
+.x-auto {
+  padding-inline: var(--fluid-1-5);
+  margin-inline: auto;
+  padding-block: 4rem;
+}
+
+@font-face {
+  font-family: Consolig;
+  font-style: normal;
+  font-display: swap;
+  src: url('/misc/consolig.woff2') format('woff2');
+}

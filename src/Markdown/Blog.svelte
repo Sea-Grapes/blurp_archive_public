@@ -5,16 +5,17 @@
 </script>
 
 <script>
-  import Seo from '$lib/comp/Seo.svelte'
-  import Date from '$lib/comp/Date.svelte'
+  import Head from '$lib/Head.svelte'
+  import Date from '$lib/Date.svelte'
   import { titleCase } from 'title-case'
-  
+  import { parseMeta } from './meta'
+
   let { metadata, children } = $props()
 
   let { title, date, desc } = parseMeta(metadata)
 </script>
 
-<Seo {title} {desc} />
+<Head {title} {desc} />
 
 <div class="x-auto">
   <header>

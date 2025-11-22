@@ -17,8 +17,9 @@ const config = {
     adapter: adapter(),
     alias: {
       '@app': 'src/Experience',
-    },
-  },
+      $md: 'src/Markdown'
+    }
+  }
 }
 
 export default config
