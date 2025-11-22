@@ -127,7 +127,7 @@ export const app = new (class {
       title: 'reset',
       label: 'rotation'
     }).on('click', () => {
-      this.controls.rotateTo(startAzi, startPol)
+      this.controls.rotateTo(startAzi, startPol, true)
     })
   }
 
@@ -190,7 +190,7 @@ export const app = new (class {
     const mat_base = new MeshStandardMaterial({ color: 0xededed })
     const base = new Mesh(new PlaneGeometry(50, 50, 1, 1), mat_base)
     base.rotation.x = degToRad(-90)
-    base.position.y = -0.1
+    base.position.y = -0.001
     base.receiveShadow = true
     this.scene.add(base)
 
