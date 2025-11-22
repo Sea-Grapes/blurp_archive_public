@@ -14,7 +14,7 @@ const cssVarTheme = createCssVariablesTheme({
   name: 'css-variables',
   variablePrefix: '--shiki-',
   variableDefaults: {},
-  fontStyle: true,
+  fontStyle: true
 })
 
 const highlighterPromise = createHighlighterCore({
@@ -24,12 +24,12 @@ const highlighterPromise = createHighlighterCore({
       type: 'dark',
       colors: {
         'editor.background': '#20293a',
-        'editor.foreground': '#a2aab1',
+        'editor.foreground': '#a2aab1'
       },
       tokenColors: [
         {
           scope: 'comment',
-          settings: { foreground: '#6f7a7d', fontStyle: 'italic' },
+          settings: { foreground: '#6f7a7d', fontStyle: 'italic' }
         },
         { scope: 'string', settings: { foreground: '#f472b6' } },
         { scope: 'constant.numeric', settings: { foreground: '#f472b6' } },
@@ -40,10 +40,11 @@ const highlighterPromise = createHighlighterCore({
         { scope: 'variable', settings: { foreground: '#7dd3fc' } },
         { scope: 'entity.name.type', settings: { foreground: '#7dd3fc' } },
         { scope: 'punctuation', settings: { foreground: '#64748b' } },
-        { scope: 'operator', settings: { foreground: '#64748b' } },
-      ],
+        { scope: 'operator', settings: { foreground: '#64748b' } }
+      ]
     },
     import('@shikijs/themes/catppuccin-frappe'),
+    import('@shikijs/themes/github-light-default')
   ],
   langs: [
     import('@shikijs/langs/javascript'),
@@ -52,9 +53,9 @@ const highlighterPromise = createHighlighterCore({
     import('@shikijs/langs/css'),
     import('@shikijs/langs/html'),
     import('@shikijs/langs/json'),
-    import('@shikijs/langs/markdown'),
+    import('@shikijs/langs/markdown')
   ],
-  engine: jsEngine,
+  engine: jsEngine
 })
 
 const highlightOptions = {
@@ -64,7 +65,7 @@ const highlightOptions = {
       highlighter = await highlighterPromise
     }
     return highlighter.codeToHtml(value, { lang, theme: 'custom' })
-  },
+  }
 }
 
 function escapeHtmlAttribute(value) {
@@ -107,11 +108,7 @@ function remarkEnhancedImages() {
         imgHtml += ` alt="${escapeHtmlAttribute(node.alt)}"`
       }
 
-      if (
-        node.title !== null &&
-        node.title !== undefined &&
-        node.title !== ''
-      ) {
+      if (node.title !== null && node.title !== undefined && node.title !== '') {
         imgHtml += ` title="${escapeHtmlAttribute(node.title)}"`
       }
 
@@ -127,12 +124,12 @@ export const mdsxConfig = defineConfig({
   rehypePlugins: [
     [rehypeCustomHighlight, highlightOptions],
     rehypeSlug,
-    [rehypeAutolinkHeadings, { behavior: 'wrap' }],
+    [rehypeAutolinkHeadings, { behavior: 'wrap' }]
   ],
   remarkPlugins: [remarkEnhancedImages],
   blueprints: {
     default: {
-      path: 'src/Markdown/Blog.svelte',
-    },
-  },
+      path: 'src/Markdown/Blog.svelte'
+    }
+  }
 })

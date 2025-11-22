@@ -18,11 +18,13 @@
   --font-mono: 'Consolig', monospace;
 }
 
-.dark {
-  --bg: #151726;
-  --bg-1: #26293c;
-  --text: #e7e8eb;
-  --text-muted: var(--gray-300);
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151726;
+    --bg-1: #26293c;
+    --text: #e7e8eb;
+    --text-muted: var(--gray-300);
+  }
 }
 
 body {
@@ -48,5 +50,5 @@ h5 {
   font-family: Consolig;
   font-style: normal;
   font-display: swap;
-  src: url('/misc/consolig.woff2') format('woff2');
+  src: url('/fonts/consolig.woff2') format('woff2');
 }
