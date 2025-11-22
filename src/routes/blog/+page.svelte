@@ -14,6 +14,7 @@
     Welcome to my blog! Here you can read (hopefully) interesting posts about a bunch of random
     stuff.
   </p>
+  <a href="/">Go home</a>
 </header>
 
 <section class="x-auto">
