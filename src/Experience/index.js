@@ -2,6 +2,7 @@ import { ColliderDesc, HalfSpace, RigidBodyDesc, World } from '@dimforge/rapier3
 import CameraControls from 'camera-controls'
 import {
   BoxGeometry,
+  CameraHelper,
   Clock,
   DirectionalLight,
   HemisphereLight,
@@ -165,6 +166,10 @@ export const app = new (class {
     li_dir.intensity = 0.4
     li_dir.castShadow = true
     this.scene.add(li_dir)
+    this.scene.add(li_dir.target)
+
+    const sh = new CameraHelper(li_dir.shadow.camera)
+    this.scene.add(sh)
 
     if (app.debug) {
       this.options.scene = {
