@@ -4,6 +4,7 @@ import {
   BoxGeometry,
   CameraHelper,
   Clock,
+  Color,
   DirectionalLight,
   HemisphereLight,
   Mesh,
@@ -171,34 +172,12 @@ export const app = new (class {
     const sh = new CameraHelper(li_dir.shadow.camera)
     this.scene.add(sh)
 
-    if (app.debug) {
-      this.options.scene = {
-        light_xy: { x: li_dir.position.x, y: li_dir.position.z },
-        light_z: 10
-      }
-      const f = this.pane.addFolder({
-        title: '🧊 Scene'
-      })
-      f.addBinding(this.options.scene, 'light_xy', {
-        x: { min: -20, max: 20 },
-        y: { min: -20, max: 20 }
-      }).on('change', (e) => {
-        // console.log(e)
-        li_dir.position.x = e.value.x
-        li_dir.position.z = e.value.y
-      })
-      f.addBinding(this.options.scene, 'light_z', { min: 0, max: 20 }).on('change', (e) => {
-        li_dir.position.y = e.value
-      })
-    }
-
-    const mat_base = new MeshStandardMaterial({ color: 0xededed })
+    const mat_base = new MeshStandardMaterial({ color: '#ededed' })
     const base = new Mesh(new PlaneGeometry(50, 50, 1, 1), mat_base)
     base.rotation.x = degToRad(-90)
     base.position.y = -0.001
     base.receiveShadow = true
     this.scene.add(base)
-
     new Body(
       {
         rb: RigidBodyDesc.dynamic().setTranslation(0, 5, 0),
@@ -222,5 +201,30 @@ export const app = new (class {
     this.player = new Player()
 
     new Terrain()
+
+    if (app.debug) {
+      this.options.scene = {
+        light_xy: { x: li_dir.position.x, y: li_dir.position.z },
+        light_z: 10,
+        ground_clr: '#' + mat_base.color.getHexString()
+      }
+      const f = this.pane.addFolder({
+        title: '🧊 Scene'
+      })
+      f.addBinding(this.options.scene, 'light_xy', {
+        x: { min: -20, max: 20 },
+        y: { min: -20, max: 20 }
+      }).on('change', (e) => {
+        // console.log(e)
+        li_dir.position.x = e.value.x
+        li_dir.position.z = e.value.y
+      })
+      f.addBinding(this.options.scene, 'light_z', { min: 0, max: 20 }).on('change', (e) => {
+        li_dir.position.y = e.value
+      })
+      f.addBinding(this.options.scene, 'ground_clr').on('change', (e) => {
+        mat_base.color.set(e.value)
+      })
+    }
   }
 })()
