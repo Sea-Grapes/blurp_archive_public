@@ -22,6 +22,7 @@ import { Signal, v3 } from './Utils'
 import { Body } from './World/Body'
 import { Player } from './World/Player'
 import { Terrain } from './World/Terrain'
+import { WebGPURenderer } from 'three/webgpu'
 
 export const app = new (class {
   start(canvas) {
@@ -68,7 +69,11 @@ export const app = new (class {
 
   setRenderer() {
     this.scene = new Scene()
-    this.three = new WebGLRenderer({ canvas: this.canvas, antialias: true })
+    this.three = new WebGPURenderer({
+      canvas: this.canvas
+      // antialias: true
+      // powerPreference: 'high-performance'
+    })
     this.three.setPixelRatio(devicePixelRatio)
     this.three.setClearColor(0xffffff)
     this.three.shadowMap.enabled = true
@@ -200,7 +205,7 @@ export const app = new (class {
 
     this.player = new Player()
 
-    new Terrain()
+    // new Terrain()
 
     if (app.debug) {
       this.options.scene = {
