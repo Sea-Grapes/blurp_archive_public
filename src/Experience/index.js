@@ -175,6 +175,7 @@ export const app = new (class {
     li_dir.castShadow = true
     this.scene.add(li_dir)
     this.scene.add(li_dir.target)
+    this.li_dir = li_dir
 
     const sh = new CameraHelper(li_dir.shadow.camera)
     this.scene.add(sh)
@@ -203,6 +204,9 @@ export const app = new (class {
     this.player = new Player()
 
     let test = new Mesh(new SphereGeometry(), TestMaterial)
+    test.castShadow = true
+    test.receiveShadow = true
+    test.position.set(0, 2, -4)
     this.scene.add(test)
     // new Terrain()
 
