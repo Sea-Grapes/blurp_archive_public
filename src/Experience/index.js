@@ -12,6 +12,7 @@ import {
   PerspectiveCamera,
   PlaneGeometry,
   Scene,
+  SphereGeometry,
   WebGLRenderer
 } from 'three'
 import { degToRad } from 'three/src/math/MathUtils.js'
@@ -23,6 +24,7 @@ import { Body } from './World/Body'
 import { Player } from './World/Player'
 import { Terrain } from './World/Terrain'
 import { WebGPURenderer } from 'three/webgpu'
+import { TestMaterial } from './Materials/Test'
 
 export const app = new (class {
   start(canvas) {
@@ -74,7 +76,7 @@ export const app = new (class {
       // antialias: true
       // powerPreference: 'high-performance'
     })
-    this.three.setPixelRatio(devicePixelRatio)
+    // this.three.setPixelRatio(devicePixelRatio)
     this.three.setClearColor(0xffffff)
     this.three.shadowMap.enabled = true
     if ('__THREE__' in window) {
@@ -194,17 +196,14 @@ export const app = new (class {
       }
     )
 
-    // new Body({
-    //   rb: RigidBodyDesc.dynamic().setTranslation(2, 8, 0),
-    //   collider: ColliderDesc.cuboid(0.5, 0.5, 0.5)
-    // })
-
     new Body({
       collider: new ColliderDesc(new HalfSpace(v3(0, 1, 0)))
     })
 
     this.player = new Player()
 
+    let test = new Mesh(new SphereGeometry(), TestMaterial)
+    this.scene.add(test)
     // new Terrain()
 
     if (app.debug) {
