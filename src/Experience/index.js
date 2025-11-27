@@ -206,7 +206,7 @@ export const app = new (class {
     let test = new Mesh(new SphereGeometry(), TestMaterial)
     test.castShadow = true
     test.receiveShadow = true
-    test.position.set(0, 2, -4)
+    test.position.set(0, 1, -4)
     this.scene.add(test)
     // new Terrain()
 

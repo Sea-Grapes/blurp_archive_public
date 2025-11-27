@@ -1,15 +1,33 @@
 import { app } from '@app'
-import { color, dot, Fn, lightTargetDirection, max, mul, normalWorld, vec3 } from 'three/tsl'
-import { MeshStandardNodeMaterial } from 'three/webgpu'
+import {
+  color,
+  dot,
+  float,
+  Fn,
+  lightTargetDirection,
+  max,
+  mix,
+  mul,
+  normalWorld,
+  positionGeometry,
+  positionLocal,
+  positionWorld,
+  smoothstep,
+  vec3
+} from 'three/tsl'
+import { MeshStandardNodeMaterial, NodeMaterial } from 'three/webgpu'
 
 const test = Fn(() => {
-  const n = normalWorld
-  const l = vec3(0, 5, 1).normalize()
+  // const n = normalWorld
+  // const l = vec3(0, 5, 1).normalize()
 
-  return max(dot(n, l), 0)
+  // let dist = float(1).div(positionLocal.z.sub(positionWorld.z))
+  const test = smoothstep(2, 0, positionWorld.y)
+  return mix(color('#56abff'), color('#a3f384'), test)
+  // return dot(n, l)
 })()
 
-const mat = new MeshStandardNodeMaterial()
-mat.colorNode = mul(color(0xffffff), test)
+const mat = new NodeMaterial()
+mat.colorNode = test
 
 export const TestMaterial = mat
