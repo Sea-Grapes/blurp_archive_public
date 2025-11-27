@@ -1,16 +1,19 @@
 import { app } from '@app'
 import {
+  LineBasicNodeMaterial,
   BufferAttribute,
   BufferGeometry,
-  LineBasicMaterial,
   LineSegments,
-} from 'three'
-import { Pane } from 'tweakpane'
+  Float32BufferAttribute
+} from 'three/webgpu'
 
 export class PhysicsDebug {
   constructor() {
     this.geometry = new BufferGeometry()
-    this.material = new LineBasicMaterial({ vertexColors: true })
+    this.geometry.setAttribute('position', new Float32BufferAttribute([], 3))
+    this.geometry.setAttribute('color', new Float32BufferAttribute([], 4))
+
+    this.material = new LineBasicNodeMaterial({ vertexColors: true })
     this.segments = new LineSegments(this.geometry, this.material)
     this.segments.frustumCulled = false
     // this.segments.renderOrder = 999
@@ -26,14 +29,8 @@ export class PhysicsDebug {
   update() {
     if (app.options.colliders) {
       this.buffers = app.physics.debugRender()
-      this.geometry.setAttribute(
-        'position',
-        new BufferAttribute(this.buffers.vertices, 3)
-      )
-      this.geometry.setAttribute(
-        'color',
-        new BufferAttribute(this.buffers.colors, 4)
-      )
+      this.geometry.setAttribute('position', new BufferAttribute(this.buffers.vertices, 3))
+      this.geometry.setAttribute('color', new BufferAttribute(this.buffers.colors, 4))
     }
   }
 }
