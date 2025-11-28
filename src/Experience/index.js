@@ -24,7 +24,7 @@ import { Body } from './World/Body'
 import { Player } from './World/Player'
 import { Terrain } from './World/Terrain'
 import { WebGPURenderer } from 'three/webgpu'
-import { TestMaterial } from './Materials/Test'
+import { Mat2 } from './Materials/Test'
 
 export const app = new (class {
   start(canvas) {
@@ -203,7 +203,7 @@ export const app = new (class {
 
     this.player = new Player()
 
-    let test = new Mesh(new SphereGeometry(), TestMaterial)
+    let test = new Mesh(new SphereGeometry(), Mat2)
     test.castShadow = true
     test.receiveShadow = true
     test.position.set(0, 1, -4)
