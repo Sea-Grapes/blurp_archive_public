@@ -208,6 +208,11 @@ export const app = new (class {
     test.receiveShadow = true
     test.position.set(0, 1, -4)
     this.scene.add(test)
+
+    this.options.test = 1
+    this.pane.addBinding(this.options, 'test', { min: -5, max: 10 }).on('change', (e) => {
+      test.position.y = e.value
+    })
     // new Terrain()
 
     if (app.debug) {

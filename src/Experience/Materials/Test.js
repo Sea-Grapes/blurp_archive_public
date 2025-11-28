@@ -4,6 +4,7 @@ import {
   dot,
   float,
   Fn,
+  lights,
   lightTargetDirection,
   max,
   mix,
@@ -12,22 +13,32 @@ import {
   positionGeometry,
   positionLocal,
   positionWorld,
+  remap,
+  shadow,
   smoothstep,
   vec3
 } from 'three/tsl'
 import { MeshStandardNodeMaterial, NodeMaterial } from 'three/webgpu'
 
-const test = Fn(() => {
-  // const n = normalWorld
-  // const l = vec3(0, 5, 1).normalize()
+const customShading = Fn(() => {
+  const normal = normalWorld
+  const lightDir = vec3(1, 1, 0.5).normalize()
 
-  // let dist = float(1).div(positionLocal.z.sub(positionWorld.z))
-  const test = smoothstep(2, 0, positionWorld.y)
-  return mix(color('#56abff'), color('#a3f384'), test)
-  // return dot(n, l)
+  const NdotL = normal.dot(lightDir)
+  const remapped = remap(NdotL, -1, 1, 0.2, 1.0)
+
+  shadow
+
+  return remapped
+})()
+
+const test = Fn(() => {
+  const test = smoothstep(1.5, -0.5, positionWorld.y)
+  return mix(color('#ff5656'), color('#ffc966'), test)
 })()
 
 const mat = new NodeMaterial()
 mat.colorNode = test
+// mat.lightsNode
 
 export const TestMaterial = mat
