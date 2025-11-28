@@ -8,16 +8,18 @@ export const Matcap = new ShaderMaterial({
     lightDir: { value: new Vector3(1, 1, 1).normalize() },
     floorY: { value: 0.0 },
     baseColor: { value: new Color(0xffb07a) },
-    shadowColor: { value: new Color(0x007dcf) },
+    shadowColor: { value: new Color(0x007dcf) }
   },
-  ...splitShader(matcap),
+  ...splitShader(matcap)
 })
 
 export const Ground = new ShaderMaterial({
   uniforms: {
     uTop: { value: new Color(0xffd942).convertLinearToSRGB() },
     uMid: { value: new Color(0xffad42).convertLinearToSRGB() },
-    uEnd: { value: new Color(0xe28b1b).convertLinearToSRGB() },
+    uEnd: { value: new Color(0xe28b1b).convertLinearToSRGB() }
   },
-  ...splitShader(ground),
+  ...splitShader(ground)
 })
+
+export { MatGradient } from './Test2'

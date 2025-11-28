@@ -58,20 +58,20 @@ const shading_v2 = Fn(() => {
   return mix(shadowColor, lightColor, remapped)
 })()
 
-const bounce_v2 = Fn(() => {
-  const normal = normalWorld
-  const downVector = vec3(0, -1, 0)
+// const bounce_v2 = Fn(() => {
+//   const normal = normalWorld
+//   const downVector = vec3(0, -1, 0)
 
-  const NdotDown = normal.dot(downVector).max(0)
+//   const NdotDown = normal.dot(downVector).max(0)
 
-  const distanceToFloor = positionWorld.y.max(0)
-  const distanceFalloff = smoothstep(3, 0, distanceToFloor)
+//   const distanceToFloor = positionWorld.y.max(0)
+//   const distanceFalloff = smoothstep(3, 0, distanceToFloor)
 
-  const bounceStrength = NdotDown.mul(distanceFalloff)
-  const bounceColor = color('#d4a574')
+//   const bounceStrength = NdotDown.mul(distanceFalloff)
+//   const bounceColor = color('#d4a574')
 
-  return bounceColor.mul(bounceStrength).mul(0.6)
-})()
+//   return bounceColor.mul(bounceStrength).mul(0.6)
+// })()
 
 const color_v2 = Fn(() => {
   const gradientFactor = smoothstep(1.5, -0.5, positionWorld.y)
@@ -84,11 +84,12 @@ export const Mat2 = new NodeMaterial()
 Mat2.fragmentNode = Fn(() => {
   const baseColor = color_v2
   const shading = shading_v2
-  const bounce = bounce_v2
+  // const bounce = bounce_v2
 
   // Multiply base color by shading, then ADD bounce
-  const shadedColor = baseColor.mul(shading)
-  const final = shadedColor.add(bounce)
+  // const shadedColor = baseColor.mul(shading)
+  // const final = shadedColor.add(bounce)
+  const final = shading.mul(baseColor)
 
   return vec4(final, 1.0)
 })()
