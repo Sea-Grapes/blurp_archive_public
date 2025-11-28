@@ -209,10 +209,6 @@ export const app = new (class {
     test.position.set(0, 1, -4)
     this.scene.add(test)
 
-    this.options.test = 1
-    this.pane.addBinding(this.options, 'test', { min: -5, max: 10 }).on('change', (e) => {
-      test.position.y = e.value
-    })
     // new Terrain()
 
     if (app.debug) {
@@ -237,6 +233,11 @@ export const app = new (class {
       })
       f.addBinding(this.options.scene, 'ground_clr').on('change', (e) => {
         mat_base.color.set(e.value)
+      })
+
+      this.options.test = 1
+      this.pane.addBinding(this.options, 'test', { min: -5, max: 10 }).on('change', (e) => {
+        test.position.y = e.value
       })
     }
   }

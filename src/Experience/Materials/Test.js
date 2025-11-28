@@ -38,7 +38,7 @@ const test = Fn(() => {
 })()
 
 const mat = new NodeMaterial()
-mat.colorNode = test
+mat.fragmentNode = test
 // mat.lightsNode
 
 export const TestMaterial = mat
