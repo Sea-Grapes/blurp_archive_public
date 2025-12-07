@@ -1,6 +1,6 @@
-<script lang='ts'>
-  import { app } from "@app"
-  import { onMount } from "svelte"
+<script lang="ts">
+  import { app } from '@app'
+  import { onMount } from 'svelte'
 
   let canvas: HTMLCanvasElement
 

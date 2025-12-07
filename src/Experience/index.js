@@ -32,6 +32,7 @@ export const app = new (class {
     if (!canvas) location.reload()
     this.canvas = canvas
 
+    this.setLog()
     this.setData()
     this.setRenderer()
     this.setDebug()
@@ -41,8 +42,21 @@ export const app = new (class {
     this.setTempWorld()
   }
 
+  setLog() {
+    console.log(
+      [
+        '%cBlurp Tech :: Built with ❤️ by Sea Grapes',
+        'NextJS sucks! SvelteKit rules!',
+        'Come say hi at https://blurp.dev/chat frfr'
+      ].join('\n'),
+      'line-height: 1.5rem'
+    )
+    // console.warn = () => {}
+  }
+
   setData() {
     this.onTick = Signal()
+    this.onMount = Signal()
   }
 
   setDebug() {
@@ -142,6 +156,7 @@ export const app = new (class {
   }
 
   setTick() {
+    this.onMount.call()
     this.three.setAnimationLoop(() => this.tick())
   }
 
