@@ -21,8 +21,6 @@ export function MatGradient() {
   // const test = vec3(8, 10, 0).normalize()
   const test = lightPosition(app.li_dir).xyz.normalize()
 
-  console.log(test)
-
   const c0 = color('#ffffff')
   const c1 = color('#0be7ff')
 
