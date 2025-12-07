@@ -216,7 +216,7 @@ export const app = new (class {
 
     this.player = new Player()
 
-    let test = new Mesh(new SphereGeometry(), MatGradient)
+    let test = new Mesh(new SphereGeometry(), MatGradient())
     test.castShadow = true
     test.receiveShadow = true
     test.position.set(0, 1, -4)
