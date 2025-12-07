@@ -1,6 +1,7 @@
 import { app } from '@app'
-import { color, mix, positionLocal, remap } from 'three/tsl'
+import { color, lights, mix, positionLocal, remap } from 'three/tsl'
 import { NodeMaterial } from 'three/webgpu'
+
 
 export const MatGradient = new NodeMaterial()
 

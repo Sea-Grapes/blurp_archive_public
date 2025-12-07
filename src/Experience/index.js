@@ -178,9 +178,6 @@ export const app = new (class {
     this.scene.add(li_dir.target)
     this.li_dir = li_dir
 
-    const sh = new CameraHelper(li_dir.shadow.camera)
-    this.scene.add(sh)
-
     const mat_base = new MeshStandardMaterial({ color: '#ededed' })
     const base = new Mesh(new PlaneGeometry(50, 50, 1, 1), mat_base)
     base.rotation.x = degToRad(-90)
@@ -213,6 +210,9 @@ export const app = new (class {
     // new Terrain()
 
     if (app.debug) {
+      const sh = new CameraHelper(li_dir.shadow.camera)
+      this.scene.add(sh)
+
       this.options.scene = {
         light_xy: { x: li_dir.position.x, y: li_dir.position.z },
         light_z: 10,
