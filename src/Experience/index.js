@@ -216,11 +216,23 @@ export const app = new (class {
 
     this.player = new Player()
 
-    let test = new Mesh(new SphereGeometry(), MatGradient())
+    let mat_grad = MatGradient()
+    let test = new Mesh(new SphereGeometry(), mat_grad)
     test.castShadow = true
     test.receiveShadow = true
     test.position.set(0, 1, -4)
     this.scene.add(test)
+
+    new Body(
+      {
+        rb: RigidBodyDesc.dynamic().setTranslation(1, 1, 0),
+        collider: ColliderDesc.cuboid(0.2, 0.2, 0.4),
+        mesh: new Mesh(new BoxGeometry(0.4, 0.4, 0.8), mat_grad)
+      },
+      (body) => {
+        body.mesh.castShadow = true
+      }
+    )
 
     // new Terrain()
 

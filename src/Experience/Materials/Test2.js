@@ -24,7 +24,7 @@ export function MatGradient() {
   const c0 = color('#ffffff')
   const c1 = color('#0be7ff')
 
-  const worldGradient = remap(dot(normalLocal, test), -1, 1, 0, 1)
+  const worldGradient = remap(dot(normalLocal, test), -1, 1, 0.2, 1)
   mat.fragmentNode = mix(c1, c0, worldGradient)
 
   return mat
