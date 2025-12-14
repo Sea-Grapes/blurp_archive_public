@@ -42,6 +42,23 @@ export const app = new (class {
     this.setTempWorld()
   }
 
+  stop() {
+    this.three.setAnimationLoop(null)
+    // delete window.app
+    this.physics.free()
+    this.three.dispose()
+    this.controls.dispose()
+    this.pane?.dispose()
+
+    for (const key in app) {
+      delete app[key]
+    }
+
+    // todo: eval null or delete
+    // this.three = null
+    // this.physics = null
+  }
+
   setLog() {
     console.log(
       [
@@ -95,7 +112,7 @@ export const app = new (class {
     this.three.setClearColor(0xffffff)
     this.three.shadowMap.enabled = true
     if ('__THREE__' in window) {
-      delete window.__THREE__
+      // delete window.__THREE__
     }
   }
 
@@ -161,6 +178,8 @@ export const app = new (class {
   }
 
   tick() {
+    // console.log('tick')
+
     const dt = Math.min(this.clock.getDelta(), 0.1)
     this.controls.update(dt)
     this.physics.timestep = dt

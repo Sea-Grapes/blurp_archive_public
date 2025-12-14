@@ -1,17 +1,25 @@
 <script lang="ts">
   import { app } from '@app'
-  import { onMount } from 'svelte'
+  import { onDestroy, onMount } from 'svelte'
 
   let canvas: HTMLCanvasElement
 
   onMount(() => {
     app.start(canvas)
+
+    return () => app.stop()
   })
+
+  // onDestroy(() => {
+  //   app.stop()
+  // })
 </script>
 
 <nav>
-  <a href="/">home</a>
-  <a href="/blog">blog</a>
+  <a href="/">Home</a>
+  <a href="/blog">Blog</a>
+  <a href="/projects">Projects</a>
+  <a href="/about">About</a>
 </nav>
 
 <canvas bind:this={canvas}></canvas>
@@ -24,5 +32,7 @@
 
   nav {
     position: fixed;
+    display: flex;
+    gap: 2ch;
   }
 </style>
