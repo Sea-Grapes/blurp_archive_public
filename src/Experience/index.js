@@ -239,7 +239,7 @@ export const app = new (class {
     let test = new Mesh(new SphereGeometry(), mat_grad)
     test.castShadow = true
     test.receiveShadow = true
-    test.position.set(0, 1, -4)
+    test.position.set(0, 2, -4)
     this.scene.add(test)
 
     new Body(
@@ -253,7 +253,7 @@ export const app = new (class {
       }
     )
 
-    // new Terrain()
+    new Terrain()
 
     if (app.debug) {
       const sh = new CameraHelper(li_dir.shadow.camera)
